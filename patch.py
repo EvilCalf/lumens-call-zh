@@ -1,0 +1,462 @@
+"""Lumen's Call 汉化补丁.
+
+    patch.py [menu]        the menu 汉化补丁.bat shows
+    patch.py apply 1|2|3   apply the patch at that level (1 cards, 2 + story/content, 3 + interface)
+    patch.py restore       put the game's original files back
+    patch.py extract       add the game's new texts to translations/ (content/<category>.json, ui.json)
+    patch.py fetch-images  download all card art variants (cropped / small / full)
+    patch.py status        what the patch sees
+"""
+import json
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from lumens_zh import dicts, jspatch, pyextract, tables, zhdb  # noqa: E402
+from lumens_zh.jslex import Tpl  # noqa: E402
+from lumens_zh.paths import GAME, ROOT, Backups, Game  # noqa: E402
+
+HOOK_SRC = ROOT / "lumens_zh" / "zh_hook.py"
+INJECT_MARK = "# zh-patch: translate what the page gets"
+INJECT = f"""
+
+{INJECT_MARK}
+try:
+    import sys as _zh_sys
+
+    from . import zh_hook as _zh_hook
+
+    _zh_hook.install(_zh_sys.modules[__name__])
+except Exception:  # without the patch the game runs in English
+    logging.getLogger(__name__).exception("zh-patch could not start")
+"""
+# JSON keys whose values the host and the page use as identifiers, never as text
+SKIP_KEYS = sorted({
+    "type", "kind", "action", "phase", "status", "state", "mode", "zone", "location", "position", "attribute",
+    "race", "rarity", "role", "series", "op", "event", "icon", "image", "art", "url", "src", "href", "path",
+    "script", "hook", "point", "seat", "code", "codes", "id", "ids", "key", "variant", "tone", "result",
+    "winner", "outcome", "step", "method", "purpose", "source", "extra_type", "node_type", "encounter_type",
+    "treasure_kind", "reward_kind", "info_kind", "event_kind", "objective_kind", "backend", "link", "route",
+    "portrait", "avatar", "sound", "theme", "slot", "pick", "deck", "core", "character", "archetype",
+    "passcode", "takes_from", "pattern", "skip", "lua", "folder", "token", "model", "provides", "any", "needs",
+    "notes", "exclude_reasons", "solution", "trigger", "label_key",
+})
+# Chinese in places sized for one English word: a badge on a card on the board wraps a character a line.
+# select_unselect's Finish/Cancel buttons lack .duel-prompt__confirm/.duel-prompt__decline, so in the dialog's
+# 3-column grid (1fr auto 1fr) they land in col 1 and overlap the centered hint (col 2).
+# .boss-cut__word has white-space:pre + display:inline-block for word-by-word English animation; Chinese has
+# no spaces, so the whole sentence becomes one unbreakable box and overflows off screen.
+# Also scale down the cut-in font sizes for Chinese (wider CJK glyphs and character-count thresholds tuned
+# for English) and shrink the text block padding/gap so tall cut-ins don't clip at the bottom.
+ZH_CSS = """/* zh-patch: the page's small labels, for Chinese */
+.duel-card__badge { white-space: nowrap; word-break: keep-all; }
+.duel-os-dialog .duel-prompt__foot > .duel-prompt__actions > .ui-button:not(.duel-prompt__decline):not(.duel-prompt__confirm) { grid-area: 1/3; justify-self: end; }
+.duel-os-dialog .duel-prompt__foot > .duel-prompt__actions > .ui-button:first-child:not(:last-child):not(.duel-prompt__decline):not(.duel-prompt__confirm) { grid-area: 1/1; justify-self: start; }
+.boss-cut__word { white-space: normal; display: inline; }
+.boss-cut__text { gap: var(--sp-2); }
+.boss-cut__title { font-size: clamp(1.5rem, 3vw, 2.2rem); }
+.boss-cut__title[data-long] { font-size: clamp(1.3rem, 2.4vw, 1.8rem); }
+.boss-cut__line { max-width: min(40rem, 100%); overflow-wrap: anywhere; line-height: 1.25; }
+.boss-cut__line[data-size=short] { font-size: clamp(1.2rem, 2.1vw, 1.55rem); }
+.boss-cut__line[data-size=mid] { font-size: clamp(1.05rem, 1.75vw, 1.3rem); }
+.boss-cut__line[data-size=long] { font-size: clamp(0.95rem, 1.5vw, 1.15rem); }
+.boss-cut__effect { font-size: clamp(0.9rem, 1.4vw, 1.05rem); }
+"""
+# in the page's scripts, node-type maps are keyed by the same names ({duel: `Duel`, event: `Event`})
+JS_KEYS = sorted(set(SKIP_KEYS) - {"event", "result", "source", "pick", "deck", "core", "character"})
+# content fields players read (level 2); "tags" only when a tag is words ("Revives 1 monster"), not an id
+PROSE_KEYS = {
+    "name", "description", "description_solo", "text", "text_solo", "blurb", "explanation", "duel_start", "lines",
+    "loss", "skill", "win", "low_lp", "cheat_combo", "summon", "attack", "bluff", "wrong_call", "got_away",
+    "caught", "hints", "options", "player_text", "effect", "title", "goal", "story_before", "story_before_solo",
+    "story_after", "story_after_solo", "paragraphs", "story", "persona", "reason", "objective", "situation", "bio",
+    "solo", "lone", "reward", "plays", "claims", "look", "note", "buff", "drawback", "perk", "modifier", "setting",
+    "chat_hype", "chat_panic", "tabs", "ticker", "question", "label", "unlocks_text", "condition", "epithet",
+    "pilot", "mission", "requirement", "flags", "duelist", "pair_name", "prefix", "suffix", "zone_label",
+    "ace_name", "location_name", "subtitle", "hint", "intro", "outro", "message", "tooltip", "summary", "tags",
+    "greet", "give", "farewell", "strategy_summary", "rules",
+}
+_PH_WORD = re.compile(r"\{\w*\}")
+_LETTERS = re.compile(r"[A-Za-z]{2,}")
+_CODEY = re.compile(r"[<>{}=\\]|;(?=\S)|;$|https?://|#if|^\[\w+\]|^[\w.\-/#%:]+$|^[a-z0-9_\-]+(?: [a-z0-9_\-]+)*$|"
+                    r"\[\^|\(\?|%\(|"
+                    r"\b(?:px|rem|var\(|rgba?\(|translate\(|rotate\()|^M[\d .\-]|\.(?:js|png|json|css|svg)\b")
+
+
+def _say(*a):
+    print(*a, flush=True)
+
+
+def _read(path):
+    return Path(path).read_text(encoding="utf-8")
+
+
+def _write(path, text):
+    Path(path).write_text(text, encoding="utf-8", newline="")
+
+
+def _all_bundles(game, backups):
+    for root in game.roots:
+        dist = root / "client" / "dist"
+        for p in jspatch.bundles(dist):
+            yield p, _read(backups.original(p))
+
+
+def _unsafe(game, backups):
+    return jspatch.unsafe_values(src for _, src in _all_bundles(game, backups))
+
+
+def build_tables(game, level, unsafe):
+    """What each side gets: the hook's data and the bundles' lookup + templates."""
+    names, card_texts = dicts.card_dicts(game.card_db_dir)
+    sys_exact, sys_tpl = dicts.system_strings(game.strings_conf())
+    exact = {**card_texts, **sys_exact}
+    templates = dict(sys_tpl)
+    js_templates = {}
+    words = {}
+    extra = dicts.load_translations("names")  # real cards from ygocdb missing in zh-cards.cdb
+    names.update(extra)
+    namer = dicts.CardNamer(names)
+    fields = dicts.load_translations("fields")  # archetype/series names kept in 「」: "Arcana Force" → 秘仪之力
+
+    def zh_text(zh):
+        if fields:
+            def field(m):
+                hit = fields.get(m.group(2))
+                return "「" + hit + "」" if hit else m.group(0)
+            zh = re.sub(r"([「『\"“])([^」』\"”\n]+)([」』\"”])", field, zh)
+        return namer(zh)  # fields first: a quoted field name is replaced whole, not cut in half
+
+    common = {en: zh_text(zh) for en, zh in dicts.load_translations("common").items()}  # English card names too
+    if level >= 2:
+        content = {en: zh_text(zh) for en, zh in dicts.load_translations("content").items()}
+        c_exact, c_tpl = dicts.split_templates(content)
+        exact.update(c_exact)
+        exact.update(c_tpl)        # the raw text too: the page fills some of them in itself
+        templates.update(c_tpl)
+    if level >= 3:
+        # what the host program writes itself ("Pick from the staples", f"Gain {p0} LP")
+        h_exact, h_tpl = dicts.split_templates(
+            {en: zh_text(zh) for en, zh in dicts.load_translations("host").items()})
+        exact.update(h_exact)
+        templates.update(h_tpl)
+        ui = {en: zh_text(zh) for en, zh in dicts.load_translations("ui").items()}
+        ui.update(common)  # hand fixes win over the batch translations
+        for en, zh in ui.items():
+            digits = jspatch._DIGIT_PH.findall(en)
+            if digits:
+                # "card{1}": the English plural "s"; Chinese has none, so the translation may drop it
+                plural = set(re.findall(r"[A-Za-z]\{(\d+)\}(?![A-Za-z])", en)) if len(set(digits)) > 1 else set()
+                zh = re.sub(r"\{(\d+)\}", lambda m: "" if m.group(1) in plural else m.group(0), zh)
+                kept = jspatch._DIGIT_PH.findall(zh)
+                # a translation may leave out a part Chinese does not need ("turn"/"turns"), never add one
+                if set(kept) <= set(digits) and len(kept) == len(set(kept)):
+                    js_templates[en] = zh
+            elif dicts.PLACEHOLDER.search(en):
+                if sorted(dicts.PLACEHOLDER.findall(en)) == sorted(dicts.PLACEHOLDER.findall(zh)):
+                    templates[en] = zh
+                    exact[en] = zh
+            else:
+                exact[en] = zh
+    # words around a card name ("Bulwark Big Spellproof <card>"): from every table, the page's compared
+    # words too (only ever part of such a name, never a text of their own)
+    raw = [dicts.load_translations("enums")]
+    if level >= 2:
+        raw.append(content)
+    if level >= 3:
+        raw += [dicts.load_translations("host"), ui]
+    for table in raw:
+        for en, zh in table.items():
+            if " " not in en and en[:1].isupper() and "{" not in en:
+                words[en] = zh
+    # upgrade names of more than one word, and those the page compares (so no table has them)
+    words.update(dicts.load_translations("words"))
+    # every upgrade's name and title: the page shows them on their own ("Upgrades: Deck Leader")
+    known = {**dicts.load_translations("content"), **dicts.load_translations("ui"), **words}
+    try:
+        upgrades = json.loads(_read(game.tree / "content" / "game" / "upgrades.json"))
+    except (OSError, ValueError):
+        upgrades = []
+    for u in upgrades:
+        for k in ("name", "title", "prefix"):
+            en = (u.get(k) or "").strip()
+            if en and known.get(en):
+                words[en] = known[en]
+
+    exact.update({en: zh for en, zh in common.items() if "{" not in en})  # the hand-made table has the last word
+    templates.update({en: zh for en, zh in common.items() if "{" in en})
+    for table in (names, exact, templates, js_templates):
+        for v in unsafe & table.keys():
+            del table[v]
+    hook_data = {"exact": exact, "names": names, "templates": templates, "words": words, "skip_keys": SKIP_KEYS,
+                 "misses": str(dicts.TRANSLATIONS / "_misses.jsonl")}
+    return hook_data, js_templates
+
+
+def _rotate_misses():
+    """Start a fresh miss log with this patch: the old one is a record of what the previous dictionary
+    lacked (fragments of texts the game builds included), not a to-do list for the new one."""
+    path = dicts.TRANSLATIONS / "_misses.jsonl"
+    try:
+        if path.is_file() and path.stat().st_size:
+            import time
+
+            dest = ROOT / "_work" / f"misses-{time.strftime('%Y%m%d-%H%M%S')}.jsonl"
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            path.replace(dest)
+            _say(f"旧缺译记录：{dest}")
+    except OSError:
+        pass
+
+
+def _game_running():
+    import subprocess
+    out = subprocess.run(["tasklist", "/FI", "IMAGENAME eq ygo-host.exe", "/NH"], capture_output=True, text=True,
+                         errors="replace").stdout
+    return "ygo-host.exe" in out
+
+
+def apply(level):
+    if _game_running():
+        _say("游戏正在运行：请先关闭游戏再打补丁。")
+        return
+    game, backups = Game(), Backups()
+    _say(f"游戏版本 {game.version}；文件位置：{', '.join(str(r) for r in game.roots)}")
+    restore(quiet=True)
+    zhdb.refresh(_say)
+    _say("分析界面脚本…")
+    unsafe = _unsafe(game, backups)
+    _say("读取卡片数据库与翻译表…")
+    hook_data, js_templates = build_tables(game, level, unsafe)
+    exact, names = hook_data["exact"], hook_data["names"]
+
+    if game.host_pkg is not None:
+        server = game.host_pkg / "server.py"
+        backups.keep(server)
+        text = _read(backups.original(server))
+        _write(server, text + INJECT)
+        for name, content in (("zh_hook.py", _read(HOOK_SRC)),
+                              ("zh_data.json", json.dumps(hook_data, ensure_ascii=False)),
+                              ("zh_clear_cache", "1")):
+            path = game.host_pkg / name
+            _write(path, content)
+            backups.added(path)
+        _say(f"主机翻译：卡名 {len(names)}，文本 {len(exact)}，模板 {len(hook_data['templates'])}")
+    else:
+        _say("没有找到游戏的在线更新目录：卡片和剧情文本无法翻译（只翻译界面脚本里的文字）。")
+
+    def lookup(s):
+        return names.get(s) or exact.get(s)
+
+    patcher = jspatch.Patcher(lookup, js_templates, JS_KEYS)
+    files = texts = sites = 0
+    for path, original in _all_bundles(game, backups):
+        new, n = patcher.patch(original)
+        new, k = jspatch.wrap_enums(new)
+        if n or k:
+            backups.keep(path)
+            _write(path, new)
+            files += 1
+            texts += n
+            sites += k
+    # globalThis.__zhcap for those places, loaded by index.html ahead of the game's scripts
+    caps = {**hook_data["words"], **dicts.load_translations("enums")}
+    for root in game.roots:
+        dist = root / "client" / "dist"
+        index = dist / "index.html"
+        if not index.is_file():
+            continue
+        script = dist / "zh-caps.js"
+        _write(script, jspatch.caps_script(caps))
+        backups.added(script)
+        style = dist / "zh-fix.css"
+        _write(style, ZH_CSS)
+        backups.added(style)
+        backups.keep(index)
+        html = _read(backups.original(index))
+        html = html.replace("</head>", '  <link rel="stylesheet" href="/zh-fix.css">\n  </head>', 1)
+        _write(index, html.replace("<script", '<script src="/zh-caps.js"></script>\n    <script', 1))
+    _say(f"界面脚本：{files} 个文件，{texts} 处文字，{sites} 处类型/属性名")
+    _rotate_misses()
+    _say(f"完成：{level} 级汉化。重新启动游戏后生效。")
+
+
+def restore(quiet=False):
+    if not quiet and _game_running():
+        _say("游戏正在运行：请先关闭游戏再还原。")
+        return
+    restored, removed = Backups().restore()
+    if not quiet:
+        _say(f"已还原 {restored} 个文件，删除 {removed} 个补丁文件。重新启动游戏后生效。")
+
+
+_LABEL = re.compile(r"[A-Z][a-z]{1,}(?:-[A-Za-z][a-z]+)*[!?.…]?")  # one word: "Duel", "Mini-boss", "Shop"
+
+
+def _prose(s):
+    s = _PH_WORD.sub("", s)  # "{world}", "{0}": the game fills these in
+    if _LABEL.fullmatch(s.strip()):
+        return True
+    return bool(_LETTERS.search(s)) and not _CODEY.search(s) and " " in s.strip()
+
+
+def _merge(name, found):
+    path = dicts.TRANSLATIONS / f"{name}.json"
+    old = tables.load(name)
+    merged = {en: old.get(en, "") for en in found}
+    new = sum(1 for en in found if en not in old)
+    merged.update({en: zh for en, zh in old.items() if en not in merged and zh})  # keep finished work
+    dicts.TRANSLATIONS.mkdir(exist_ok=True)
+    _write(path, json.dumps(merged, ensure_ascii=False, indent=1) + "\n")
+    done = sum(1 for v in merged.values() if v)
+    _say(f"{path.name}: {len(merged)} 条，已翻译 {done}，新增 {new}")
+
+
+def extract():
+    """Collect the game's current texts into the tables: new texts are added untranslated, finished
+    translations are kept (also those of texts the game dropped: content/_unused.json)."""
+    game, backups = Game(), Backups()
+    names, _ = dicts.card_dicts(game.card_db_dir)
+    unsafe = _unsafe(game, backups)
+    by_cat = {}
+    content = set()
+
+    def walk(node, key, cat):
+        if isinstance(node, str):
+            if key in PROSE_KEYS and node not in names and node not in unsafe and _LETTERS.search(node) \
+                    and (key != "tags" or " " in node):
+                if node not in content:
+                    content.add(node)
+                    by_cat.setdefault(cat, []).append(node)
+        elif isinstance(node, dict):
+            if "passcode" in node:   # a card: its name is the card database's
+                node = {k: v for k, v in node.items() if k != "name"}
+            for k, v in node.items():
+                if k not in SKIP_KEYS:
+                    walk(v, k, cat)
+        elif isinstance(node, list):
+            for v in node:
+                walk(v, key, cat)
+
+    root = game.tree / "content"
+    for p in sorted(root.rglob("*.json")):
+        walk(json.loads(_read(backups.original(p))), None, tables.category(str(p.relative_to(root))))
+    for cat, (n, new) in tables.save_content(by_cat).items():
+        if new:
+            _say(f"content/{cat}.json: {n} 条，新增 {new}")
+    data = tables.load("content")
+    _say(f"content/: {len(by_cat)} 类，{len(content)} 条，已翻译 {sum(1 for en in content if data.get(en))}")
+
+    ui = {}
+    for path, src in _all_bundles(game, backups):
+        if game.tree not in path.parents:
+            continue
+        for lit in jspatch.lex(src).strings:
+            if lit.key is not None and (lit.key in JS_KEYS or lit.key in jspatch.JS_SKIP_KEYS):
+                continue
+            if isinstance(lit, Tpl) and (lit.tagged or src.endswith("JSON.parse(", 0, lit.start)):
+                continue
+            v = jspatch.literal_value(lit)
+            if v is None:
+                v = jspatch.template_key(lit)
+                probe = jspatch._DIGIT_PH.sub("", v)
+            else:
+                probe = v
+            if v in unsafe or v in names or v in content or not _prose(probe):
+                continue
+            ui.setdefault(v, None)
+    _merge("ui", list(ui))
+
+    if game.update is not None:
+        files = sorted((game.update / "py").rglob("*.py"))
+        host = [t for t in pyextract.host_texts(files)
+                if t not in unsafe and t not in names and t not in content and t not in ui and _prose(t)]
+        _merge("host", host)
+
+
+def fetch_images():
+    """Download all three card art variants (cropped / small / full) via ygo-host.exe."""
+    host = GAME / "resources" / "sidecar" / "ygo-host.exe"
+    if not host.is_file():
+        _say("找不到游戏主机:", host)
+        return
+    for variant in ("cropped", "small", "full"):
+        _say(f"\n正在下载卡图 ({variant})…")
+        cmd = [str(host), "--all-content", "--image-variant", variant, "fetch-images"]
+        res = subprocess.run(cmd)
+        if res.returncode != 0:
+            _say(f"卡图 ({variant}) 下载返回码 {res.returncode}（部分异画/衍生物可能无图，可忽略或重试）。")
+    _say("\n全部卡图下载完成。")
+
+
+def status():
+    game = Game()
+    _say("游戏版本:", game.version)
+    _say("在线更新目录:", game.update or "无")
+    _say("解包目录:", game.runtime if game.runtime.is_dir() else "无")
+    applied = game.host_pkg is not None and (game.host_pkg / "zh_hook.py").is_file()
+    _say("补丁状态:", "已安装" if applied else "未安装")
+    for name in ("content", "ui", "host"):
+        data = tables.load(name)
+        if data:
+            _say(f"{name}: {sum(1 for v in data.values() if v)}/{len(data)} 已翻译")
+
+
+MENU = """
+  Lumen's Call 汉化补丁
+  ---------------------
+  1  一级：卡名、卡片效果、系统提示
+  2  二级：一级 + 剧情、对话、遗物/诅咒/角色等游戏内容
+  3  三级：二级 + 界面文字、主机提示（推荐）
+  I  下载全部卡图（cropped / small / full，自动跳过已缓存）
+  R  还原为英文原版
+  S  查看状态
+  E  提取游戏更新后新增的英文文本到 translations\\
+
+  请先关闭游戏。游戏每次自动更新后需要重新运行本补丁。
+"""
+
+
+def menu():
+    """The menu of 汉化补丁.bat: printed here, since cmd misreads a batch file's UTF-8 Chinese lines."""
+    _say(MENU)
+    try:
+        choice = input("  请选择 (1/2/3/I/R/S/E): ").strip().upper()
+    except EOFError:
+        choice = ""
+    actions = {"1": lambda: apply(1), "2": lambda: apply(2), "3": lambda: apply(3), "I": fetch_images,
+               "R": restore, "S": status, "E": extract}
+    if choice in actions:
+        actions[choice]()
+    else:
+        _say("  没有这个选项。")
+    try:
+        input("\n按回车键退出…")
+    except EOFError:
+        pass
+
+
+def main(argv):
+    if not argv or argv[:1] == ["menu"]:
+        menu()
+    elif len(argv) == 2 and argv[0] == "apply" and argv[1] in ("1", "2", "3"):
+        apply(int(argv[1]))
+    elif argv[:1] == ["fetch-images"]:
+        fetch_images()
+    elif argv[:1] == ["restore"]:
+        restore()
+    elif argv[:1] == ["extract"]:
+        extract()
+    elif argv[:1] == ["status"]:
+        status()
+    else:
+        _say(__doc__)
+        return 2
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

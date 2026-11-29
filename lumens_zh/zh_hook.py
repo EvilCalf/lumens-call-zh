@@ -1,0 +1,379 @@
+"""Lumen's Call Chinese patch (zh-patch): translates the text the host sends to the page.
+
+Installed by zh-patch into the start-up update's ``ygo_host`` package; ``server.py`` calls ``install`` at its
+end. The game itself keeps running in English (card names, card text and content as the rules, the bots and
+the AI read them); only the frames that go to the page and the card endpoints are translated, with the
+dictionary ``zh_data.json`` next to this file. Any failure leaves the text as it was.
+"""
+
+from __future__ import annotations
+
+import json
+import logging
+import re
+from pathlib import Path
+from typing import Any
+
+logger = logging.getLogger(__name__)
+
+_DIR = Path(__file__).resolve().parent
+DATA = _DIR / "zh_data.json"
+CLEAR_CACHE = _DIR / "zh_clear_cache"
+_PLACEHOLDER = re.compile(r"\{(\w*)\}")
+_LETTER = re.compile(r"[A-Za-z]")
+_LETTERS = re.compile(r"[A-Za-z]")
+_WORD = re.compile(r"[A-Za-z]{2,}")
+_DROP = frozenset({"effect_span"})
+# skipped keys (ids elsewhere) that also carry a text the page shows: a mini-game prize tier's condition, an
+# event's place name, the path a reward card comes from
+_SHOWN_SKIPPED = frozenset({"needs", "location", "path"})
+_SENTENCE = re.compile(r"[.!?:;] |[.!?]$")
+_SENTENCES = re.compile(r"(?<=[.!?])\s+(?=[A-Z\"“])")
+_CJK_END = re.compile(r"[\u3000-\u303f\uff00-\uffef\u4e00-\u9fff]$")
+# texts the dictionary has no translation for, written where zh-patch can pick them up (``misses`` in the
+# dictionary: zh-patch/translations/_misses.jsonl)
+MISSES: list[Path] = []
+MISSES_MAX = 3000
+_missed: set[str] = set()
+
+
+def _note_miss(s: str) -> None:
+    if not MISSES or s in _missed or len(_missed) >= MISSES_MAX:
+        return
+    _missed.add(s)
+    try:
+        with MISSES[0].open("a", encoding="utf-8") as f:
+            f.write(json.dumps(s, ensure_ascii=False) + "\n")
+    except OSError:
+        pass
+CACHE_MAX = 200_000
+TEMPLATE_MAX = 400
+
+
+class Translator:
+    def __init__(self, data: dict[str, Any]) -> None:
+        self.exact: dict[str, str] = data.get("exact", {})
+        self.names: dict[str, str] = data.get("names", {})
+        self.words: dict[str, str] = data.get("words", {})
+        self.skip_keys = frozenset(data.get("skip_keys", ()))
+        self.cache: dict[str, str] = {}
+        self.depth = 0  # only a text the host sent is a miss; the parts tried below are not
+        self.templates: list[tuple[str, tuple[re.Pattern[str], ...], list[str], str]] = []
+        # by the longest word of each template's longest literal part: a text only tries the templates
+        # whose word it contains
+        self.by_word: dict[str, list[int]] = {}
+        for en, zh in data.get("templates", {}).items():
+            parts = _PLACEHOLDER.split(en)  # literal, name, literal, name, ...
+            literals, names = parts[0::2], parts[1::2]
+            anchor = max(literals, key=len)
+            if len(anchor.strip()) < 3:
+                continue
+            # a filled-in part may be empty (the plural "s" of one card) and never spans lines; tried short
+            # and long ("Gives {p0} {p1} ATK": the card's whole name, not its first word)
+            patterns = tuple(
+                re.compile("".join(re.escape(lit) + (group if i < len(names) else "")
+                                   for i, lit in enumerate(literals)) + r"\Z")
+                for group in ("([^\n]*?)", "([^\n]*)")
+            )
+            words = _WORD.findall(anchor)
+            self.by_word.setdefault(max(words, key=len) if words else "", []).append(len(self.templates))
+            self.templates.append((anchor, patterns, names, zh))
+
+    # ------------------------------------------------------------------ strings
+    def text(self, s: str) -> str:
+        self.depth += 1
+        try:
+            return self._text(s)
+        finally:
+            self.depth -= 1
+
+    def _text(self, s: str) -> str:
+        hit = self.names.get(s)
+        if hit is not None:
+            return hit
+        hit = self.exact.get(s)
+        if hit is not None:
+            return hit
+        if len(s) < 3 or not _LETTER.search(s):
+            return s
+        # the host glues texts together ("{name} {description}"): the spaces around it are kept, the words
+        # looked up without them
+        lead = s[:len(s) - len(s.lstrip())]
+        tail = s[len(s.rstrip()):]
+        core = s.strip()
+        if core != s:
+            hit = self.names.get(core) or self.exact.get(core)
+            if hit is not None:
+                return lead + hit + tail
+        # a name or heading that ends a sentence ("Simultaneous Exhibition. He duels..."): its own
+        # translation, with the sentence's punctuation
+        if core and core[-1] in ".!?":
+            base = core[:-1].rstrip()
+            hit = self.names.get(base) or self.exact.get(base)
+            if hit is not None and len(base) >= 3:
+                return lead + hit + {".": "。", "!": "！", "?": "？"}[core[-1]] + tail
+        cached = self.cache.get(s)
+        if cached is not None:
+            return cached
+        # several lines (an upgraded card's text): line by line, before a template could take the whole;
+        # a template only for one line of a message's length
+        if "\n" in s:
+            out = self._paragraphs(s) or s
+        else:
+            # the way that leaves the least English: a template can match a text of several parts and
+            # leave most of it as it was ("{p0} {p1}"), where taking the parts apart translates them all
+            found = [c for c in ((len(s) <= TEMPLATE_MAX and self._template(s)), self._compound(s),
+                                 self._segments(s)) if c]
+            out = min(found, key=lambda c: len(_LETTERS.findall(c))) if found else s
+        if out is s and self.depth == 1 and len(s) >= 40 and " " in s:
+            _note_miss(s)
+        if len(self.cache) >= CACHE_MAX:
+            self.cache.clear()
+        self.cache[s] = out
+        return out
+
+    def _segments(self, s: str) -> str | None:
+        """A text the host put together: "Card name: effect", several sentences one after another (a
+        boss's cheat line) or a list. Each part on its own; of the ways that work, the one that leaves the
+        least English."""
+        found = []
+        head, sep, tail = s.partition(": ")
+        if sep and head and tail:
+            a, b = self.text(head), self.text(tail)
+            if a != head or b != tail:
+                found.append(a + "：" + b)
+        parts = _SENTENCES.split(s)
+        if len(parts) > 1:
+            # the longest run of first sentences the dictionary has as one text, then the rest
+            # ("You're already losing. Let me make it official." + "You watched the wrong card. ...")
+            for k in range(len(parts) - 1, 0, -1):
+                zh_head = self.exact.get(" ".join(parts[:k]))
+                if zh_head is not None:
+                    found.append(zh_head + self.text(" ".join(parts[k:])))
+                    break
+            done = [self.text(p) for p in parts]
+            if done != parts:
+                found.append("".join(d if _CJK_END.search(d) else d + " " for d in done[:-1]) + done[-1])
+        # a list ("Win 5 runs, Beat Forbidden Sage 5 times"): only when every item is known
+        items = s.split(", ")
+        if len(items) > 1:
+            done = [self.text(p) for p in items]
+            if all(d != p for d, p in zip(done, items)):
+                found.append("，".join(done))
+        return min(found, key=lambda c: len(_LETTERS.findall(c))) if found else None
+
+    def _paragraphs(self, s: str) -> str | None:
+        """An upgraded card's text: the printed text, a blank line, then one line per upgrade
+        (``ygo_engine.custom.upgrades``). The printed part and each line on their own."""
+        if "\n" not in s:
+            return None
+        i = s.rfind("\n\n")
+        while i > 0:
+            head = self.exact.get(s[:i])
+            if head is not None:
+                lines = [self.text(line) if line.strip() else line for line in s[i + 2:].split("\n")]
+                return head + "\n\n" + "\n".join(lines)
+            i = s.rfind("\n\n", 0, i)
+        lines = s.split("\n")
+        # no known printed text: translate each line on its own as well, so generated puzzle steps and
+        # multi-line instructions can use templates ("Activate '{p0}'", "Attack '{p0}' with '{p1}'").
+        done = []
+        for line in lines:
+            if not line.strip():
+                done.append(line)
+                continue
+            prefix = "-" if line.startswith("-") else ""
+            done.append(prefix + self.text(line[1:] if prefix else line))
+        return "\n".join(done) if done != lines else None
+
+    def _template(self, s: str) -> str | None:
+        tried: set[int] = set()
+        best_output, winner_score, winner_anchor_len = None, -1, -1
+        for word in ["", *_WORD.findall(s)]:
+            for i in self.by_word.get(word, ()):
+                if i in tried:
+                    continue
+                tried.add(i)
+                anchor, patterns, names, zh = self.templates[i]
+                if anchor not in s:
+                    continue
+                best, template_best_score = None, -1
+                for pattern in patterns:
+                    m = pattern.match(s)
+                    if m is None:
+                        continue
+                    values, score = {}, 0
+                    for name, value in zip(names, m.groups()):
+                        zh_value = self.text(value) if len(value) < len(s) else value
+                        if zh_value == value and value.count(" ") >= 3 and len(anchor.strip()) < 8:
+                            break  # an English sentence in the gap of a short template ("Win {p0}"): only looks right
+                        score += len(value) if zh_value != value else 0  # how much of the text it translates
+                        values.setdefault(name, zh_value)
+                    else:
+                        anchor_len = len(anchor.strip())
+                        if score > template_best_score:
+                            best, template_best_score = values, score
+                if best is not None:
+                    if (template_best_score > winner_score or
+                            (template_best_score == winner_score and len(anchor.strip()) > winner_anchor_len)):
+                        best_output = _PLACEHOLDER.sub(lambda g: best.get(g.group(1), g.group(0)), zh)
+                        winner_score = template_best_score
+                        winner_anchor_len = len(anchor.strip())
+        return best_output
+
+    def _phrases(self, words: list[str]) -> tuple[list[str], bool]:
+        """``words`` with the known words and phrases ("Dark World", "Big") in Chinese, longest first;
+        whether all of them were known."""
+        out, i, known = [], 0, True
+        while i < len(words):
+            for j in range(min(len(words), i + 4), i, -1):
+                zh = self.words.get(" ".join(words[i:j]))
+                if zh is not None:
+                    out.append(zh)
+                    i = j
+                    break
+            else:
+                out.append(words[i])
+                known = False
+                i += 1
+        return out, known
+
+    def _compound(self, s: str) -> str | None:
+        """A card name with words around it ("Bulwark Big Spellproof Kuriboh", "Kuriboh LV"): the card's
+        Chinese name, and the upgrade words before and after it."""
+        words = s.split(" ")
+        if not 2 <= len(words) <= 10 or _SENTENCE.search(s):
+            return None  # a sentence, not a name
+        best: tuple[bool, bool, int, str] | None = None
+        for i in range(len(words)):
+            for j in range(len(words), i, -1):
+                if j - i == len(words):
+                    continue
+                zh = self.names.get(" ".join(words[i:j]))
+                if zh is None:
+                    continue
+                head, head_known = self._phrases(words[:i])
+                tail, tail_known = self._phrases(words[j:])
+                # the upgrade words apart from the card's name: 【壁垒·巨大·防魔法】命运英雄 血魔-D
+                out = ("【" + "·".join(head) + "】" if head_known else " ".join(head) + " ") + zh if head else zh
+                out += " " + " ".join(tail) if tail else ""
+                # prefer matches whose surrounding words are all known upgrade words (e.g. "Decoy Trap Hole"
+                # -> 【诱饵】落穴, not card "Decoy" + unknown "Trap Hole"), then the longest card name
+                key = (head_known and tail_known, head_known, j - i)
+                if best is None or key > best[:3]:
+                    best = (*key, out)
+        return best[3] if best is not None else None
+
+    # ------------------------------------------------------------------ JSON
+    def walk(self, node: Any, key: str | None = None) -> Any:
+        if isinstance(node, str):
+            if key is not None and self._skipped(key):
+                # an id or kind stays as it is; under the keys that also carry a shown name or sentence, a text
+                # the dictionary has word for word is translated ("needs": "With 5 nets", "path": "Junk Warriors")
+                return self.exact.get(node, node) if key in _SHOWN_SKIPPED and node[:1].isupper() else node
+            return self.text(node)
+        if isinstance(node, dict):
+            # upgrade objects (BonfireUpgrade, UpgradeOption, UpgradeChoice, RewardOption with kind=="upgrade"):
+            # their display name/label is an upgrade word ("Spellproof", "Decoy"), which may be skipped from
+            # exact (unsafe in JS) or collide with a card name ("Decoy" -> 德科平). Look it up in ``words`` first.
+            up_key = "name" if "upgrade_id" in node else ("label" if node.get("kind") == "upgrade" else None)
+            # a skipped key keeps its own text (an id, a kind), not what is nested under it ("deck": [cards]);
+            # effect_span: the highlighted effect's place in the English text, wrong in the Chinese one
+            out = {}
+            for k, v in node.items():
+                if k in _DROP:
+                    out[k] = None
+                elif k == up_key and isinstance(v, str) and v in self.words:
+                    out[k] = self.words[v]
+                else:
+                    out[k] = self.walk(v, k)
+            return out
+        if isinstance(node, list):
+            return [self.walk(v, key) for v in node]
+        return node
+
+    def _skipped(self, key: str) -> bool:
+        return key in self.skip_keys or key.endswith(("_id", "_ids", "Id", "Ids", "_key", "_kind"))
+
+    def frame(self, text: str) -> str:
+        if not text or text[0] not in "{[":
+            return text
+        data = json.loads(text)
+        return json.dumps(self.walk(data), ensure_ascii=False, separators=(",", ":"))
+
+
+_translator: Translator | None = None
+
+
+def install(server_module: Any) -> None:
+    global _translator
+    if _translator is not None:
+        return
+    try:
+        data = json.loads(DATA.read_text(encoding="utf-8"))
+        _translator = Translator(data)
+    except (OSError, ValueError) as e:
+        logger.warning("zh-patch: no dictionary (%s)", e)
+        return
+    if data.get("misses"):
+        MISSES.append(Path(data["misses"]))
+    tr = _translator
+    from ygo_host import transport
+
+    failed = [False]
+
+    def wrap_send(send: Any) -> Any:
+        def translated_send(self: Any, text: str) -> None:
+            try:
+                text = tr.frame(text)
+            except Exception:
+                if not failed[0]:
+                    failed[0] = True
+                    logger.exception("zh-patch: could not translate a frame (sent as it was)")
+            send(self, text)
+
+        return translated_send
+
+    transport.Connection.send = wrap_send(transport.Connection.send)
+    try:
+        # relay guests' frames go through PeerLink, which overrides Connection.send
+        from ygo_host.link import PeerLink
+
+        PeerLink.send = wrap_send(PeerLink.send)
+    except Exception:
+        logger.exception("zh-patch: relay guests' frames are not translated")
+
+    host = server_module.HostServer
+    from starlette.responses import JSONResponse
+
+    def wrap(handler: Any) -> Any:
+        async def translated(self: Any, request: Any) -> Any:
+            response = await handler(self, request)
+            try:
+                if response.status_code == 200:
+                    body = tr.walk(json.loads(response.body))
+                    return JSONResponse(body, headers={k: v for k, v in response.headers.items()
+                                                       if k.lower() not in ("content-length", "content-type")})
+            except Exception:
+                logger.exception("zh-patch: could not translate a card response")
+            return response
+
+        return translated
+
+    host.cards = wrap(host.cards)
+    host.card = wrap(host.card)
+
+    if CLEAR_CACHE.exists():
+        # the patch changed the page's scripts under the same names: the browser must not keep the old ones
+        init = host.__init__
+
+        def init_clearing(self: Any, *args: Any, **kwargs: Any) -> None:
+            init(self, *args, **kwargs)
+            self.clear_page_cache = True
+            try:
+                CLEAR_CACHE.unlink()
+            except OSError:
+                pass
+
+        host.__init__ = init_clearing
+    logger.info("zh-patch: %d texts, %d card names, %d templates", len(tr.exact), len(tr.names), len(tr.templates))

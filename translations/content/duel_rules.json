@@ -1,0 +1,15 @@
+{
+ "The field is Clear World for this duel (it cannot be removed). Each side, the opponent's too, suffers the penalty of every Attribute among its face-up monsters; in co-op both players share one side and both suffer. LIGHT: your hand is revealed. DARK: with 2 or more monsters you cannot attack. EARTH: End Phase, destroy 1 face-up Defense Position monster you control. WATER: End Phase, discard 1 card. FIRE: End Phase, take 2000 damage. WIND: pay 1000 LP to activate a Spell. Winning grants +50% gold.": "本场决斗的场地为「清透世界」（无法移除）。双方（包括对手）都会受到自己场上表侧表示怪兽所含每种属性的惩罚；合作模式中两名玩家共用一方，都会受到惩罚。光：你的手卡公开。暗：自己场上有2只以上怪兽时不能攻击。地：结束阶段，破坏自己场上1只表侧守备表示怪兽。水：结束阶段，丢弃1张卡。炎：结束阶段，受到2000伤害。风：发动魔法卡需支付1000基本分。获胜时金币+50%。",
+ "Overflow": "溢出",
+ "Each player draws 1 extra card in their Draw Phase.": "每位玩家在自己的抽卡阶段额外抽1张卡。",
+ "Toll Road": "收费公路",
+ "In each of your Standby Phases, pay 500 LP or you cannot Special Summon this turn.": "你的每个准备阶段，需支付500基本分，否则这个回合不能特殊召唤。",
+ "Berserk": "狂暴",
+ "Every monster that can attack must attack, targeting the opponent's highest-ATK monster; attacking monsters gain 200 ATK.": "能攻击的怪兽都必须攻击，并以对手攻击力最高的怪兽为攻击对象；进行攻击的怪兽攻击力上升200。",
+ "Slow Play": "拖延打法",
+ "Each player can activate at most 5 cards and effects in each of their own turns.": "每位玩家在自己的每个回合最多只能发动5次卡和效果。",
+ "Sudden Death": "突然死亡",
+ "From turn 10, each player takes 1000 damage in their End Phase.": "从第10回合起，每位玩家在自己的结束阶段受到1000伤害。",
+ "Peace Treaty": "和平条约",
+ "No direct attacks during each player's first 2 turns.": "每位玩家的前2个回合不能直接攻击。"
+}

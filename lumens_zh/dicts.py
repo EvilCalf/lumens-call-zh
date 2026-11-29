@@ -1,0 +1,281 @@
+"""The dictionaries: card names and texts (the Chinese card database matched to BabelCDB by passcode), the
+engine's system strings, and the hand-made translations in ``translations/``."""
+import collections
+import json
+import re
+import sqlite3
+
+from .paths import ROOT
+
+ZH_CDB = ROOT / "data" / "zh-cards.cdb"
+ZH_STRINGS = ROOT / "data" / "zh-strings.conf"
+TRANSLATIONS = ROOT / "translations"
+# ygo_engine.cards: the host shows BabelCDB texts without this note
+_UNOFFICIAL = re.compile(r"\s*\* The above text is unofficial and describes the card's functionality in the OCG\.\s*$")
+_CONF_LINE = re.compile(r"^!(system|victory|counter|setname)\s+(0x[0-9a-fA-F]+|\d+)\s+(.*)$")
+_PRINTF = re.compile(r"%(?:ls|s|d|u|x|X|lld|llu|c)")
+PLACEHOLDER = re.compile(r"\{(\w*)\}")
+
+
+def _majority(votes):
+    return {en: c.most_common(1)[0][0] for en, c in votes.items()}
+
+
+# what a card's effect string does, in both languages: a pair is taken only when it says the same thing
+_EFFECT_WORDS = [
+    (r"special summon", "特殊召唤"), (r"\bdestroy", "破坏"), (r"\bdraw", "抽"), (r"\bbanish", "除外"),
+    (r"\bequip", "装备"), (r"\battack", "攻击"), (r"\bdamage", "伤害"), (r"\bnegate", "无效"),
+    (r"\b(?:add|search)", "手卡|检索|加入"), (r"\bdiscard", "丢弃"), (r"\btribute", "解放"),
+    (r"\bset\b", "盖放"), (r"\bfusion", "融合"), (r"\bsynchro", "同调"), (r"\bxyz", "超量"),
+    (r"\b(?:lp|life points)\b", "基本分"), (r"\bgraveyard|\bgy\b", "墓地"), (r"\bshuffle", "回到卡组|洗"),
+    (r"\breturn", "回到|返回"), (r"\bcontrol", "控制"),
+]
+_EFFECT_WORDS = [(re.compile(e, re.I), re.compile(z)) for e, z in _EFFECT_WORDS]
+
+# The English and Chinese strings.conf files use different numbers for these
+# labels.  They are also used as the short descriptions in duel effect-choice
+# prompts, so matching them by (kind, number) can silently assign one effect
+# to another.  Keep this mapping text-based and explicit.
+_EFFECT_SYSTEM_TRANSLATIONS = {
+    "Destroy Monster": "怪兽破坏",
+    "Destroy S/T": "魔陷破坏",
+    "Destroy Deck": "卡组破坏",
+    "Destroy Hand": "手卡破坏",
+    "Send to GY": "送去墓地",
+    "Send to Hand": "返回手卡",
+    "Send to Deck": "返回卡组",
+    "Banish": "卡片除外",
+    "Draw": "抽卡辅助",
+    "Search": "卡组检索",
+    "Change ATK/DEF": "攻守变化",
+    "Change Level/Rank": "等级/阶级变化",
+    "Position": "表示形式",
+    "Piercing": "穿刺伤害",
+    "Direct Attack": "直接攻击",
+    "Multi Attack": "多次攻击",
+    "Negate Activation": "发动无效",
+    "Negate Effect": "效果无效",
+    "Damage LP": "LP伤害",
+    "Recover LP": "LP回复",
+    "Special Summon": "特殊召唤",
+    "Non-effect-related": "非效果相关",
+    "Token-related": "衍生物",
+    "Fusion-related": "融合相关",
+    "Ritual-related": "仪式相关",
+    "Synchro-related": "同调相关",
+    "Xyz-related": "超量相关",
+    "Link-related": "连接相关",
+    "Counter-related": "指示物",
+    "Gamble": "幸运",
+    "Control": "控制权",
+    "Move Zones": "移动区域",
+    "Activate": "发动",
+    "Normal Summon": "召唤",
+    "Set": "盖放",
+    "Flip Summon": "反转召唤",
+    "To Defense": "守备表示",
+    "To Attack": "攻击表示",
+    "Attack": "攻击",
+    "View": "查看列表",
+    "S/T Set": "当魔法卡盖放",
+    "Activate it as a Pendulum Spell": "在灵摆区域发动",
+    "Resolve effect": "效果处理",
+    "Reset effect": "效果重置",
+    "Pendulum Summon": "灵摆召唤",
+    "Fusion Summon": "融合召唤",
+    "Ritual Summon": "仪式召唤",
+    "Synchro Summon": "同调召唤",
+    "Xyz Summon": "超量召唤",
+    "Link Summon": "连接召唤",
+}
+
+
+def _same_effect(en, zh):
+    """Whether the Chinese effect string ``zh`` is plausibly the English ``en``: every action the English
+    names is in the Chinese, and it names at least one."""
+    hits = [z for e, z in _EFFECT_WORDS if e.search(en)]
+    return bool(hits) and all(z.search(zh) for z in hits)
+
+
+def card_dicts(card_db_dir):
+    """(names, texts): English card name -> Chinese, English card text (and effect string) -> Chinese."""
+    zh = sqlite3.connect(f"file:{ZH_CDB}?mode=ro", uri=True)
+    cols = ["name", "desc"] + [f"str{i}" for i in range(1, 17)]
+    zh_rows = {r[0]: r[1:] for r in zh.execute(f"select id, {', '.join(cols)} from texts")}
+    zh.close()
+    names, texts = collections.defaultdict(collections.Counter), collections.defaultdict(collections.Counter)
+    for cdb in sorted(card_db_dir.glob("*.cdb")):
+        con = sqlite3.connect(f"file:{cdb}?mode=ro", uri=True)
+        for row in con.execute(f"select id, {', '.join(cols)} from texts"):
+            z = zh_rows.get(row[0])
+            if z is None:
+                continue
+            en_name, en_desc, zh_name, zh_desc = row[1], row[2], z[0], z[1]
+            if en_name and zh_name and en_name != zh_name:
+                names[en_name][zh_name] += 1
+            if en_desc and zh_desc:
+                for variant in {en_desc, _UNOFFICIAL.sub("", en_desc), en_desc.replace("\r\n", "\n"),
+                                _UNOFFICIAL.sub("", en_desc).replace("\r\n", "\n")}:
+                    texts[variant][zh_desc.replace("\r\n", "\n")] += 1
+            # the two databases do not always number a card's effect strings alike (EDOPro adds its own
+            # "Activate 1 of these effects" in front): only cards with as many strings on both sides, and
+            # only long, card-specific ones ("Discard" would otherwise become 手牌丢弃 on every button)
+            en_strs = [x for x in row[3:] if x and x.strip()]
+            zh_strs = [x for x in z[2:] if x and x.strip()]
+            if len(en_strs) != len(zh_strs) or not all(_same_effect(a, b) for a, b in zip(en_strs, zh_strs)):
+                continue
+            for en_s, zh_s in zip(row[3:], z[2:]):
+                if en_s and zh_s and len(en_s.split()) >= 4 and zh_s.strip():
+                    texts[en_s][zh_s] += 1
+        con.close()
+    return _majority(names), _majority(texts)
+
+
+def _conf(path):
+    out = {}
+    for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
+        m = _CONF_LINE.match(line.strip())
+        if m:
+            # the Chinese setnames carry the Japanese name after a tab
+            out[(m.group(1), int(m.group(2), 0))] = m.group(3).split("\t")[0].strip()
+    return out
+
+
+def system_strings(strings_conf):
+    """(exact, templates) from the engine's strings.conf and the Chinese one, matched by kind and number."""
+    exact, templates = {}, {}
+    if strings_conf is None or not ZH_STRINGS.is_file():
+        return exact, templates
+    en, zh = _conf(strings_conf), _conf(ZH_STRINGS)
+    for k, en_text in en.items():
+        # Effect category/action IDs differ between the English and Chinese
+        # strings.conf files.  Match the actual label instead of the number.
+        if k[0] == "system" and 1100 <= k[1] < 1200:
+            zh_text = _EFFECT_SYSTEM_TRANSLATIONS.get(en_text)
+            if zh_text:
+                exact.setdefault(en_text, zh_text)
+            continue
+        zh_text = zh.get(k)
+        if not zh_text or zh_text == en_text:
+            continue
+        if len(en_text.split()) == 1 and k[0] == "system":
+            continue  # one word ("Discard", "Confirm") is also a button label; the UI table translates those
+        if _PRINTF.search(en_text):
+            n = iter(range(100))
+            en_t = _PRINTF.sub(lambda _: "{p%d}" % next(n), en_text)
+            n = iter(range(100))
+            zh_t = _PRINTF.sub(lambda _: "{p%d}" % next(n), zh_text)
+            # with two or more, the two clients do not always fill them in the same order
+            if PLACEHOLDER.findall(en_t) == PLACEHOLDER.findall(zh_t) == ["p0"]:
+                templates[en_t] = zh_t
+        else:
+            exact.setdefault(en_text, zh_text)
+    return exact, templates
+
+
+def load_translations(name):
+    """The ``name`` table (``translations/<name>.json``, or for content ``translations/content/*.json``):
+    {English: Chinese}; entries without a translation are left out."""
+    from . import tables
+
+    if name in ("common", "enums", "words"):
+        path = TRANSLATIONS / f"{name}.json"
+        data = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
+    else:
+        data = tables.load(name)
+    return {en: zh for en, zh in data.items() if isinstance(zh, str) and zh.strip() and zh != en}
+
+
+def _plurals(en):
+    """Placeholders that only add an English plural ("card{p1}", "Draws {p0} card{p1}"): right after a
+    letter, with no letter after, in a text with more than one placeholder."""
+    ph = PLACEHOLDER.findall(en)
+    if len(set(ph)) < 2:
+        return set()
+    return set(re.findall(r"[A-Za-z]\{(\w+)\}(?![A-Za-z])", en))
+
+
+def split_templates(table):
+    """(exact, templates): entries with ``{name}`` placeholders whose translation keeps them are templates.
+    A plural placeholder is taken out of the Chinese (it has no plural), so a stray "s" never shows."""
+    exact, templates = {}, {}
+    for en, zh in table.items():
+        ph = PLACEHOLDER.findall(en)
+        if ph:
+            plural = _plurals(en)
+            zh = PLACEHOLDER.sub(lambda m: "" if m.group(1) in plural else m.group(0), zh)
+            if set(PLACEHOLDER.findall(zh)) | plural == set(ph):
+                templates[en] = zh
+        else:
+            exact[en] = zh
+    return exact, templates
+
+
+# a run of English words in a Chinese translation, with the quotes that may wrap a card name
+_ENGLISH_RUN = re.compile(r"([\"“「『]?)([A-Za-z0-9][A-Za-z0-9 '’\-,.!?&:/@#]*[A-Za-z0-9!?#])([\"”」』]?)")
+_CJK = r"[\u4e00-\u9fff\u3000-\u303f\uff00-\uffef]"
+_SPACE_AT_BRACKET = re.compile(rf"(?<={_CJK}) +(?=「)|(?<=」) +(?={_CJK})")
+# card names that are also something else in this game's texts
+NOT_CARDS = {"Discord", "Shooting Star", "Spirit Caller", "Lumen", "Aether", "Champion", "Legendary", "Trophy"}
+
+
+class CardNamer:
+    """Puts the Chinese card name in place of an English one that a translation kept: ``Starving Venom`` →
+    「捕食植物 饥饿毒液融合龙」. Names of one short word are left alone (too easily an ordinary word), and so
+    are names inside a 《title》."""
+
+    MAX_WORDS = 14
+
+    def __init__(self, names):
+        self.names = {en: zh for en, zh in names.items()
+                      if (len(en) >= 6 or " " in en) and en not in NOT_CARDS}
+
+    @staticmethod
+    def _quoted(zh):
+        return zh if "「" in zh else "「" + zh + "」"
+
+    def _words(self, run):
+        words = run.split(" ")
+        out, i = [], 0
+        while i < len(words):
+            for j in range(min(len(words), i + self.MAX_WORDS), i, -1):
+                cand = " ".join(words[i:j])
+                core = cand.rstrip(",.:;")
+                zh = self.names.get(cand) or self.names.get(core)
+                if zh is not None:
+                    tail = cand[len(core):] if self.names.get(cand) is None else ""
+                    out.append((True, self._quoted(zh) + tail))
+                    i = j
+                    break
+            else:
+                out.append((False, words[i]))
+                i += 1
+        return out
+
+    def __call__(self, text):
+        if not re.search(r"[\u4e00-\u9fff]", text):
+            return text  # not a Chinese translation (code kept as it was)
+
+        def repl(m):
+            lead, run, trail = m.groups()
+            if PLACEHOLDER.fullmatch(run) or "{" in run:
+                return m.group(0)
+            before = text[:m.start()]
+            if before.count("《") > before.count("》"):
+                return m.group(0)  # a title (《游戏王GX Spirit Caller》)
+            whole = self.names.get(run)
+            if whole is not None:
+                return self._quoted(whole)  # the quotes around it are replaced too
+            parts = self._words(run)
+            if not any(hit for hit, _ in parts):
+                return m.group(0)
+            if not all(hit for hit, _ in parts):
+                return m.group(0)  # 「T.G. Beast」: a name cut in half would read worse than English
+            body = ""
+            for k, (hit, piece) in enumerate(parts):
+                if k and not hit and not parts[k - 1][0]:
+                    body += " "  # between two English words; none next to a 「name」
+                body += piece
+            return lead + body + trail
+
+        return _SPACE_AT_BRACKET.sub("", _ENGLISH_RUN.sub(repl, text))
