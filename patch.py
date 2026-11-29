@@ -378,14 +378,17 @@ def extract():
 
 
 def fetch_images():
-    """Download all three card art variants (cropped / small / full) via ygo-host.exe."""
+    """Download all three card art variants for active and planned content via ygo-host.exe."""
     host = GAME / "resources" / "sidecar" / "ygo-host.exe"
     if not host.is_file():
         _say("找不到游戏主机:", host)
         return
     for variant in ("cropped", "small", "full"):
         _say(f"\n正在下载卡图 ({variant})…")
-        cmd = [str(host), "--all-content", "--image-variant", variant, "fetch-images"]
+        # Include inactive expansions too: the UI can preview planned expansion cards (e.g. The Crown)
+        # before they enter the playable pools, and users still expect their art in those previews.
+        # ygo-host reads passcodes from the current content files, so this stays current after updates.
+        cmd = [str(host), "--all-content", "--inactive-content", "--image-variant", variant, "fetch-images"]
         res = subprocess.run(cmd)
         if res.returncode != 0:
             _say(f"卡图 ({variant}) 下载返回码 {res.returncode}（部分异画/衍生物可能无图，可忽略或重试）。")
