@@ -2218,6 +2218,7 @@
  "Your key is turned. Waiting for your teammate's.": "你的钥匙已转动。正在等待队友的钥匙。",
  "Choose in secret.": "秘密选择。",
  "Take {p0} more.": "再拿 {p0} 个。",
+ "Pick {p0} more packs.": "再挑选 {p0} 包。",
  "Take 1 more.": "再拿1个。",
  "Pick {p0} more pack{p1}.": "再选 {p0} 包{p1}。",
  "Another pack costs {p0} gold.": "再来一包要 {p0} 金币。",
