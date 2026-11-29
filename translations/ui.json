@@ -5135,6 +5135,7 @@
  "This run claims a universe": "这次冒险将占据一个宇宙",
  ". Starting it takes the next free universe on the map, and that universe’s number sets the seed. Win or lose, the result stays on the map under ": "。开始后会占用地图上下一个空闲宇宙，并以该宇宙的编号作为种子。无论输赢，结果都会留在地图上，署名为",
  "both players’ display names": "双方玩家的显示名称",
+ "your display name": "你的显示名称",
  "The universe map cannot be reached right now, so this run is not recorded.": "当前无法连接宇宙地图，因此这局冒险不会被记录。",
  "One player": "单人",
  "Two players": "双人",
