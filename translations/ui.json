@@ -447,6 +447,8 @@
  ", never two in one turn": "，同一回合内不会作弊两次",
  " to one shown with a cut-in": "，作弊时会弹出特写画面",
  "A direct hit of {0} or more breaks a seal (once per duel).": "一次直接攻击造成 {0} 或以上伤害即可打破一道封印（每场决斗一次）。",
+ " (used)": "（已使用）",
+ " (broken)": "（封印已破）",
  "Any time after": "之后任意时机",
  "{0}at {1} LP or less, any time, even your turn": "{0}在 {1} 基本分或以下时，任何时候都可以，包括你的回合",
  "Seal broken!": "封印已破！",
