@@ -5245,6 +5245,7 @@
  "The puzzle was not solved this turn": "本回合没有解开谜题",
  "Return 1 Spell/Trap to the hand": "让1张魔法/陷阱回到手卡",
  "Negate the activation": "使发动无效",
+ "Negate activation": "无效发动",
  "Inflict 600 damage": "给予600伤害",
  "Destroys {0}": "破坏{0}",
  "Draws 2 cards": "抽2张卡",
