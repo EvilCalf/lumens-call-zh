@@ -254,7 +254,12 @@ def apply(level):
     patcher = jspatch.Patcher(lookup, js_templates, JS_KEYS)
     files = texts = sites = 0
     for path, original in _all_bundles(game, backups):
+        if level >= 2 and path.name.startswith("cards-"):
+            original, core_names = re.subn(r'(id:`dark_world`,name:)`Dark World`', r'\1`暗黑界`', original)
+        else:
+            core_names = 0
         new, n = patcher.patch(original)
+        n += core_names
         new, k = jspatch.wrap_enums(new)
         if n or k:
             backups.keep(path)
