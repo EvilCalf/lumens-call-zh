@@ -242,7 +242,7 @@ class Translator:
         """A card name with words around it ("Bulwark Big Spellproof Kuriboh", "Kuriboh LV"): the card's
         Chinese name, and the upgrade words before and after it."""
         words = s.split(" ")
-        if not 2 <= len(words) <= 10 or _SENTENCE.search(s):
+        if not 2 <= len(words) <= 20:
             return None  # a sentence, not a name
         best: tuple[bool, bool, int, str] | None = None
         for i in range(len(words)):
@@ -254,6 +254,8 @@ class Translator:
                     continue
                 head, head_known = self._phrases(words[:i])
                 tail, tail_known = self._phrases(words[j:])
+                if _SENTENCE.search(s) and not (head_known and tail_known and (head or tail)):
+                    continue
                 # the upgrade words apart from the card's name: 【壁垒·巨大·防魔法】命运英雄 血魔-D
                 out = ("【" + "·".join(head) + "】" if head_known else " ".join(head) + " ") + zh if head else zh
                 out += " " + " ".join(tail) if tail else ""
