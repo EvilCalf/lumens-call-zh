@@ -1,4 +1,6 @@
 {
+ "Cannot be destroyed by opponent's card effects": "不会被对手的卡的效果破坏",
+ "● Your opponent cannot activate cards or effects.": "● 对手不能发动卡或效果。",
  "Discard": "放弃",
  "Save": "保存",
  "OK": "确定",
