@@ -28,7 +28,7 @@
 ## 检查与查询
 
 - `check_misses.py`：用当前翻译表重跑 `translations/_misses.jsonl`，列出仍带英文的输出
-- 漏译处理：查看最新的 `_work/misses-时间戳.jsonl`，按文本类型补入对应翻译表；处理完删除该归档，再运行 `汉化补丁.bat` 选 `3`。应用补丁会自动把当前 `translations/_misses.jsonl` 归档，游戏重启后开始记录新一轮漏译。
+- 漏译处理：查看 `translations/_misses.jsonl`，按文本类型补入对应翻译表；处理完删除该文件，再运行 `汉化补丁.bat` 选 `3`。应用补丁也会清理旧记录，游戏重启后开始记录新一轮漏译。
 - `scan_quoted_en.py`：引号里还剩的英文；带参数时查一个名字（`scan_quoted_en.py Labrynth`）
 - `probe_names.py 名字…`：卡片库里英文名含这些词的卡及中文名 → `probe.txt`；`--text "…"` 按英文卡文搜索
 - `find_mojibake.py`：找出并尝试修复被当成 GBK 读坏的中文

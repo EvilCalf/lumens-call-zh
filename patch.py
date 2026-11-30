@@ -199,17 +199,12 @@ def build_tables(game, level, unsafe, *, skip_effects=False):
 
 
 def _rotate_misses():
-    """Start a fresh miss log with this patch: the old one is a record of what the previous dictionary
-    lacked (fragments of texts the game builds included), not a to-do list for the new one."""
+    """Clear the previous miss log; after its translations are added, it has no further use."""
     path = dicts.TRANSLATIONS / "_misses.jsonl"
     try:
-        if path.is_file() and path.stat().st_size:
-            import time
-
-            dest = ROOT / "_work" / f"misses-{time.strftime('%Y%m%d-%H%M%S')}.jsonl"
-            dest.parent.mkdir(parents=True, exist_ok=True)
-            path.replace(dest)
-            _say(f"旧缺译记录：{dest}")
+        if path.is_file():
+            path.unlink()
+            _say("已清除旧缺译记录")
     except OSError:
         pass
 
