@@ -53,6 +53,7 @@ SKIP_KEYS = sorted({
 # for English) and shrink the text block padding/gap so tall cut-ins don't clip at the bottom.
 ZH_CSS = """/* zh-patch: the page's small labels, for Chinese */
 .duel-card__badge { white-space: nowrap; word-break: keep-all; }
+.md-band__text .ui-badge { text-shadow: none; }
 .duel-os-dialog .duel-prompt__foot > .duel-prompt__actions > .ui-button:not(.duel-prompt__decline):not(.duel-prompt__confirm) { grid-area: 1/3; justify-self: end; }
 .duel-os-dialog .duel-prompt__foot > .duel-prompt__actions > .ui-button:first-child:not(:last-child):not(.duel-prompt__decline):not(.duel-prompt__confirm) { grid-area: 1/1; justify-self: start; }
 .boss-cut__word { white-space: normal; display: inline; }
@@ -257,6 +258,20 @@ def apply(level):
             core_names = 0
         new, n = patcher.patch(original)
         n += core_names
+        # "you" is also used as an internal value, so translate only the visible player badge.
+        new, badge_you = re.subn(r'(className:`ui-badge__you`,children:)`you`', r'\1`你`', new)
+        n += badge_you
+        if path.name.startswith("BoardCard-"):
+            new, relic_verb = re.subn(r'(\.owner_name===`You`\?)`use`:`uses`', r'\1`发动了`:`发动了`', new)
+            n += relic_verb
+        if path.name.startswith("BonfireScreen-"):
+            new, bond_label = re.subn(r'(className:`bond-offer__text`,children:\[.{0,100}?children:)`bond`', r'\1`结缘`', new)
+            n += bond_label
+        if path.name.startswith("Intro-"):
+            new, lumen_label = re.subn(
+                r'(className:`intro__speaker-name`,"data-text":)(\w+)===`dark`\?(\w+):void 0,children:(\w+)!==null&&\3\?(\w+)\(\3,0,(\w+)\):\3',
+                r'\1\2===`dark`?(\3===`Lumen`?`卢门`:\3):void 0,children:\4!==null&&\3?\5(\3===`Lumen`?`卢门`:\3,0,\6):(\3===`Lumen`?`卢门`:\3)', new)
+            n += lumen_label
         new, k = jspatch.wrap_enums(new)
         if n or k:
             backups.keep(path)
