@@ -272,6 +272,12 @@ def apply(level):
         if path.name.startswith("LobbyScreen-"):
             new, deck_tab = re.subn(r'(\{id:`deck`,label:)`Deck`(,content:)', r'\1`卡组`\2', new)
             n += deck_tab
+        if path.name.startswith("HowToPlay-"):
+            new, deck_lead = re.subn(r'(className:`how-to-play__lead`,children:\[`[^`]*`,)\w+\?`deck`:`decks`,`在途中。`', r'\1`卡组`,`。`', new)
+            n += deck_lead
+        if path.name.startswith("CustomSettingsEditor-"):
+            new, enemy_heading = re.subn(r'(scope:`col`,children:)`Enemy`', r'\1`敌人`', new)
+            n += enemy_heading
         if path.name.startswith("BonfireScreen-"):
             new, bond_label = re.subn(r'(className:`bond-offer__text`,children:\[.{0,100}?children:)`bond`', r'\1`结缘`', new)
             n += bond_label
