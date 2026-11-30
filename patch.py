@@ -264,6 +264,10 @@ def apply(level):
         if path.name.startswith("BoardCard-"):
             new, relic_verb = re.subn(r'(\.owner_name===`You`\?)`use`:`uses`', r'\1`发动了`:`发动了`', new)
             n += relic_verb
+        if path.name.startswith("RunHud-"):
+            # Deck is also used in comparisons elsewhere; only change this button's displayed child.
+            new, deck_button = re.subn(r'("data-fx-anchor":`deck`,onClick:\(\)=>[^,{}]+,children:)`Deck`', r'\1`卡组`', new)
+            n += deck_button
         if path.name.startswith("BonfireScreen-"):
             new, bond_label = re.subn(r'(className:`bond-offer__text`,children:\[.{0,100}?children:)`bond`', r'\1`结缘`', new)
             n += bond_label
