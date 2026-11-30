@@ -56,15 +56,16 @@ ZH_CSS = """/* zh-patch: the page's small labels, for Chinese */
 .md-band__text .ui-badge { text-shadow: none; }
 .duel-os-dialog .duel-prompt__foot > .duel-prompt__actions > .ui-button:not(.duel-prompt__decline):not(.duel-prompt__confirm) { grid-area: 1/3; justify-self: end; }
 .duel-os-dialog .duel-prompt__foot > .duel-prompt__actions > .ui-button:first-child:not(:last-child):not(.duel-prompt__decline):not(.duel-prompt__confirm) { grid-area: 1/1; justify-self: start; }
-.boss-cut__word { white-space: normal; display: inline; }
-.boss-cut__text { gap: var(--sp-2); }
-.boss-cut__title { font-size: clamp(1.5rem, 3vw, 2.2rem); }
-.boss-cut__title[data-long] { font-size: clamp(1.3rem, 2.4vw, 1.8rem); }
-.boss-cut__line { max-width: min(40rem, 100%); overflow-wrap: anywhere; line-height: 1.25; }
-.boss-cut__line[data-size=short] { font-size: clamp(1.2rem, 2.1vw, 1.55rem); }
-.boss-cut__line[data-size=mid] { font-size: clamp(1.05rem, 1.75vw, 1.3rem); }
-.boss-cut__line[data-size=long] { font-size: clamp(0.95rem, 1.5vw, 1.15rem); }
-.boss-cut__effect { font-size: clamp(0.9rem, 1.4vw, 1.05rem); }
+.boss-cut .boss-cut__word { white-space: normal; display: inline; }
+.boss-cut .boss-cut__text { gap: var(--sp-2); min-width: 0; }
+.boss-cut .boss-cut__title { max-width: 100%; overflow-wrap: anywhere; font-size: clamp(1.5rem, 3vw, 2.2rem); }
+.boss-cut .boss-cut__title[data-long] { font-size: clamp(1.3rem, 2.4vw, 1.8rem); }
+.boss-cut .boss-cut__line { width: 100%; min-width: 0; max-width: min(40rem, 100%); overflow-wrap: anywhere; line-height: 1.25; }
+.boss-cut .boss-cut__line p { margin: 0; overflow-wrap: anywhere; }
+.boss-cut .boss-cut__line[data-size=short] { font-size: clamp(1.2rem, 2.1vw, 1.55rem); }
+.boss-cut .boss-cut__line[data-size=mid] { font-size: clamp(1.05rem, 1.75vw, 1.3rem); }
+.boss-cut .boss-cut__line[data-size=long] { font-size: clamp(0.95rem, 1.5vw, 1.15rem); }
+.boss-cut .boss-cut__effect { max-width: 100%; overflow-wrap: anywhere; font-size: clamp(0.9rem, 1.4vw, 1.05rem); }
 """
 # in the page's scripts, node-type maps are keyed by the same names ({duel: `Duel`, event: `Event`})
 JS_KEYS = sorted(set(SKIP_KEYS) - {"event", "result", "source", "pick", "deck", "core", "character"})
