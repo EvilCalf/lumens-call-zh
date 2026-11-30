@@ -143,6 +143,11 @@ class Translator:
         left, conjunction, right = s.partition(" and ")
         if conjunction and left in self.names and right in self.names:
             found.append(self.names[left] + "和" + self.names[right])
+        clauses = s.split("; ")
+        if len(clauses) > 1:
+            translated = [self.text(clause) for clause in clauses]
+            if all(after != before for before, after in zip(clauses, translated)):
+                found.append("；".join(translated))
         head, sep, tail = s.partition(": ")
         if sep and head and tail:
             a, b = self.text(head), self.text(tail)
