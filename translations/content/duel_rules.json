@@ -8,7 +8,8 @@
  "Every monster that can attack must attack, targeting the opponent's highest-ATK monster; attacking monsters gain 200 ATK.": "能攻击的怪兽都必须攻击，并以对手攻击力最高的怪兽为攻击对象；进行攻击的怪兽攻击力上升200。",
  "Slow Play": "拖延打法",
  "Each player can activate at most 5 cards and effects in each of their own turns.": "每位玩家在自己的每个回合最多只能发动5次卡和效果。",
- "Sudden Death": "突然死亡",
+ "Sudden Death": "骤死决斗",
+ "From turn 10, each player takes 500 damage in their End Phase.": "从第10回合起，每位玩家在自己的结束阶段受到500伤害。",
  "From turn 10, each player takes 1000 damage in their End Phase.": "从第10回合起，每位玩家在自己的结束阶段受到1000伤害。",
  "Peace Treaty": "和平条约",
  "No direct attacks during each player's first 2 turns.": "每位玩家的前2个回合不能直接攻击。"
