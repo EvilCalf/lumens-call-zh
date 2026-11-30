@@ -138,6 +138,11 @@ class Translator:
         boss's cheat line) or a list. Each part on its own; of the ways that work, the one that leaves the
         least English."""
         found = []
+        # The host joins two card names with "and" in multi-target effects.
+        # Only split when both sides are known card names, so ordinary prose is untouched.
+        left, conjunction, right = s.partition(" and ")
+        if conjunction and left in self.names and right in self.names:
+            found.append(self.names[left] + "和" + self.names[right])
         head, sep, tail = s.partition(": ")
         if sep and head and tail:
             a, b = self.text(head), self.text(tail)
