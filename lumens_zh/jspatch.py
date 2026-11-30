@@ -15,7 +15,7 @@ VENDOR = re.compile(
 COMPARE = {"===", "!==", "==", "!="}
 # ``name.startsWith(`Art`)``: a prefix matched against data the host does not send (the 3D models'
 # material names), so it must stay English. Not ``includes``/``replace``: those also match translated text.
-MATCH_CALLS = {"startsWith", "endsWith"}
+MATCH_CALLS = {"startsWith", "endsWith", "closest", "matches", "querySelector", "querySelectorAll"}
 # property values that are never shown (React props, ids, kinds)
 JS_SKIP_KEYS = {"className", "class", "style", "d", "href", "src", "fill", "stroke", "key", "id", "role",
                 "type", "kind", "viewBox", "transform", "points", "path", "icon", "action",

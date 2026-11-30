@@ -106,7 +106,7 @@
  "This card always starts the Duel in your opening hand (it replaces one random card). Only 1 card in your Deck can be 1st Edition.": "此卡在决斗开始时总在你的起手卡中（替换随机1张卡）。你的卡组中只能有1张初版卡。",
  "This card is not part of your Deck in Minion duels. In Mini-Boss and Boss duels it starts in your opening hand as an extra card. Only 1 card per player can be Side-Decked.": "杂兵决斗中此卡不在你的卡组里。在小首领和首领决斗中，它作为额外的一张卡出现在你的起手卡中。每名玩家只能有1张「副卡组」卡。",
  "Evil": "邪恶",
- "This card becomes DARK Fiend, gains 800 ATK and inflicts piercing battle damage. Each time it destroys a monster by battle, your teammate loses 300 LP.": "此卡变为暗属性恶魔族，攻击力上升800，并给予贯穿战斗伤害。此卡每次战斗破坏怪兽，你的队友失去300基本分。",
+ "This card becomes DARK Fiend, gains 800 ATK and inflicts piercing battle damage. Each time it destroys a monster by battle, your teammate loses 600 LP (in a solo run, you do).": "这张卡变为暗属性恶魔族，攻击力上升800，并能造成贯穿战斗伤害。每次它战斗破坏怪兽，队友失去600基本分（单人冒险中由你失去）。",
  "Gains 1000 ATK/DEF and is unaffected by the opponent's Spell and Trap effects. You can only have 1 Illegal Print card in your Deck, it cannot be in your opening hand, and Normal Summoning it requires 1 additional Tribute.": "攻击力/守备力上升1000，且不受对手的魔法和陷阱效果影响。你的卡组中只能有1张「非法印刷」卡，它不会出现在起手卡中，且通常召唤它需要多解放1只怪兽。",
  " Synchron": "同调士",
  "Tuner": "调整",
@@ -118,9 +118,9 @@
  "You can Fusion Summon a Fusion Monster that lists this card as material (or any Fusion Monster, if this card is Level 7 or higher) by shuffling this card and the other materials you control into the Deck, without a Fusion Spell. A Fusion Monster summoned this way returns to the Extra Deck during the End Phase of your next turn.": "可以不使用融合魔法，将此卡和你控制的其他素材洗回卡组，融合召唤1只记有此卡为素材的融合怪兽（若此卡等级7以上，则可以是任意融合怪兽）。用此方法召唤的融合怪兽在你下个回合的结束阶段回到额外卡组。",
  "Each time you win a duel in which this monster destroyed at least one monster by battle, it permanently gains 100 ATK and DEF (maximum +1000). Its card text shows a line of legend that grows with it.": "每当你赢下一场此怪兽战斗破坏过至少1只怪兽的决斗，它永久提升100攻击力和守备力（最多+1000）。其卡牌文本会显示一行随它成长的传说。",
  "Shining": "闪耀",
- "Once per Duel, at your Draw Phase, if both you and your teammate took damage since your last turn and this card is in your Deck: you may draw this card instead of your normal draw.": "每场决斗1次，在你的抽卡阶段，若你和队友自你上个回合以来都受到过伤害，且此卡在你的卡组中：可以抽此卡代替通常抽卡。",
+ "Co-op only: once per Duel, at your Draw Phase, if both you and your teammate took damage since your last turn and this card is in your Deck: you may draw this card instead of your normal draw.": "仅限合作模式。每场决斗1次，在你的抽卡阶段，若自上个回合以来你和队友都受过伤害，且这张卡在你的卡组中，可以抽这张卡来代替通常抽卡。",
  "Each duel you win in which this card was played (summoned or activated) gives +20 gold. At a Shop you may sell this card for 150 gold (it leaves your Deck).": "每赢下一场使用过此卡（召唤或发动）的决斗，获得+20金币。在商店可以将此卡以150金币卖出（它会离开你的卡组）。",
- "This card is sealed in a case: it moves from your deck to your collection and sits out every Duel. Its value starts at 60 gold and rises by 40 gold for each Duel your team wins, and its grade (1–10, rolled when sealed) multiplies its sell price, from x0.5 for a 1 to x2.5 for a 10. You may sell it at a Shop for that price (the Pack Vendor pays 80%), or crack the slab at a Bonfire to return the card to your deck with a free generic upgrade.": "此卡被封进评级盒：它从你的卡组移入收藏，不参与任何决斗。其价值从60金币起，你的队伍每赢一场决斗上涨40金币；其评分（1–10，封砖时随机决定）决定售价倍率，1分为x0.5，10分为x2.5。你可以在商店按该价格卖出（卡包商人支付80%），或在篝火处敲开评级卡砖，让此卡回到卡组并获得一次免费的通用强化。",
+ "This card is sealed in a case: it moves from your deck to your collection and sits out every Duel. Its value starts at 60 gold and rises by 40 gold for each Duel you win, and its grade (1–10, rolled when sealed) multiplies its sell price, from x0.5 for a 1 to x2.5 for a 10. You may sell it at a Shop for that price (the Pack Vendor pays 80%), or crack the slab at a Bonfire to return the card to your deck with a free generic upgrade.": "这张卡被封入评级盒，从卡组移入收藏，不参加任何决斗。它的价值从60金币起，每赢1场决斗再涨40金币。封砖时随机决定评级（1–10），售价倍率从1级的0.5倍到10级的2.5倍。可在商店按此价格卖出（卡包商人支付80%），也可在篝火处拆开评级卡砖，让它带着1项免费通用强化返回卡组。",
  "Constructed": "拼装",
  "Choose 2 monsters in your Deck, a top half and a bottom half. It keeps the top half's name, Level and Attribute and takes the bottom half's Type, card text, ATK and DEF. The bottom half is permanently removed from your Deck.": "从卡组中选择2只怪兽，一只作上半部分，一只作下半部分。成品保留上半部分的名称、等级与属性，并获得下半部分的种族、卡牌文本、攻击力与守备力。下半部分会永久离开你的卡组。",
  "When applied, roll one error and it stays. Level error: Level +1 or -1 (your choice). Stat error: ATK and DEF are swapped. Attribute error: the Attribute becomes one you choose. Name error: the name is misspelled, so it is not the same card as its other copies for copy limits and for once-per-turn name restrictions. Wrong art: no rules change. Foil shift: the card sells for 100 gold at a Shop (the Pack Vendor pays 80%).": "应用时随机产生一种错误并永久保留。等级错误：等级+1或-1（由你选择）。数值错误：攻击力和守备力互换。属性错误：属性变为你选择的属性。名称错误：名字拼错，因此在同名卡张数限制和每回合1次的同名限制上，它与其他同名卡不视为同一张卡。错画：规则不变。闪面偏移：此卡在商店售价100金币（卡包商人支付80%）。",
@@ -142,5 +142,6 @@
  "Eria's": "艾莉娅的",
  "Bond with Eria: this card is WATER. The first time each Duel this card would be destroyed by battle, it is not destroyed.": "与艾莉娅结缘：此卡为水属性。每场决斗中此卡第一次要被战斗破坏时，不会被破坏。",
  "Wynn's": "薇茵的",
- "Bond with Wynn: this card is WIND. Once per Duel, when this card is Summoned: return 1 Set Spell/Trap your opponent controls to the hand.": "与薇茵结缘：此卡为风属性。每场决斗1次，此卡召唤时：将对手控制的1张盖放的魔法/陷阱卡返回手卡。"
+ "Bond with Wynn: this card is WIND. Once per Duel, when this card is Summoned: return 1 Set Spell/Trap your opponent controls to the hand.": "与薇茵结缘：此卡为风属性。每场决斗1次，此卡召唤时：将对手控制的1张盖放的魔法/陷阱卡返回手卡。",
+ "Bond with Lyna: this card is LIGHT. When this card is Summoned: its owner gains 250 LP.": "与莱娜结缘：此卡为光属性。此卡召唤时：其持有者回复250基本分。"
 }

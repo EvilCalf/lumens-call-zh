@@ -7,5 +7,7 @@ _work/align_report.tsv
 _work/align_partial.tsv
 _work/short_names_*.tsv
 _work/_jscheck/
+_work/effect_sources.jsonl
+_work/effect_work/
 backup/
 translations/_misses.jsonl

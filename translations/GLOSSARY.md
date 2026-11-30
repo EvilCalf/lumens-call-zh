@@ -15,6 +15,8 @@
 - 不要添加原文没有的内容，不要解释。
 
 ## 固定译名
+
+卡片效果选项统一写入 `effects.json`。用 `_work/effect_sources.jsonl` 查对应的卡和选项槽位，结合卡文确认对象、数量、区域和是否为可选效果。原文是询问时保留问号。只差句末标点的选项可以共用无标点译文，补丁会补上对应的中文标点。
 - LP → 基本分（"8000 LP" → "8000基本分"）
 - Deck / Main Deck / Extra Deck / Side Deck → 卡组 / 主卡组 / 额外卡组 / 副卡组
 - Graveyard / GY → 墓地；banish → 除外；Tribute → 解放；discard → 丢弃；Set → 盖放

@@ -3,7 +3,7 @@
     patch.py [menu]        the menu 汉化补丁.bat shows
     patch.py apply 1|2|3   apply the patch at that level (1 cards, 2 + story/content, 3 + interface)
     patch.py restore       put the game's original files back
-    patch.py extract       add the game's new texts to translations/ (content/<category>.json, ui.json)
+    patch.py extract       add new content, UI, host and card effect texts to translations/
     patch.py fetch-images  download all card art variants (cropped / small / full)
     patch.py status        what the patch sees
 """
@@ -109,7 +109,7 @@ def _unsafe(game, backups):
     return jspatch.unsafe_values(src for _, src in _all_bundles(game, backups))
 
 
-def build_tables(game, level, unsafe):
+def build_tables(game, level, unsafe, *, skip_effects=False):
     """What each side gets: the hook's data and the bundles' lookup + templates."""
     names, card_texts = dicts.card_dicts(game.card_db_dir)
     sys_exact, sys_tpl = dicts.system_strings(game.strings_conf())
@@ -186,6 +186,8 @@ def build_tables(game, level, unsafe):
             if en and known.get(en):
                 words[en] = known[en]
 
+    if not skip_effects:
+        exact.update({en: zh_text(zh) for en, zh in dicts.load_translations("effects").items()})
     exact.update({en: zh for en, zh in common.items() if "{" not in en})  # the hand-made table has the last word
     templates.update({en: zh for en, zh in common.items() if "{" in en})
     for table in (names, exact, templates, js_templates):
@@ -360,6 +362,8 @@ def extract():
         if game.tree not in path.parents:
             continue
         for lit in jspatch.lex(src).strings:
+            if lit.prev == "(" and lit.prev2 in jspatch.MATCH_CALLS:
+                continue
             if lit.key is not None and (lit.key in JS_KEYS or lit.key in jspatch.JS_SKIP_KEYS):
                 continue
             if isinstance(lit, Tpl) and (lit.tagged or src.endswith("JSON.parse(", 0, lit.start)):
@@ -376,10 +380,45 @@ def extract():
     _merge("ui", list(ui))
 
     if game.update is not None:
-        files = sorted((game.update / "py").rglob("*.py"))
+        files = sorted(p for p in (game.update / "py").rglob("*.py") if p != game.host_pkg / "zh_hook.py")
+        common = dicts.load_translations("common")
         host = [t for t in pyextract.host_texts(files)
-                if t not in unsafe and t not in names and t not in content and t not in ui and _prose(t)]
+                if t not in unsafe and t not in names and t not in content and t not in ui
+                and t not in common and _prose(t)]
         _merge("host", host)
+
+    extract_card_effects(game, unsafe)
+
+
+def extract_card_effects(game, unsafe):
+    sources = dicts.card_effect_sources(game.card_db_dir)
+    if not sources:
+        _say("effects.json: 未找到本地卡库的效果选项。")
+        return
+    data, _ = build_tables(game, 3, unsafe, skip_effects=True)
+    old = tables.load("effects")
+    finished = {en for en, zh in old.items() if zh}
+    covered = data["exact"].keys() | data["names"].keys() | (finished - unsafe)
+    pending = {}
+    for label in sorted(sources, key=lambda text: (text.casefold(), text)):
+        if label in unsafe or not _LETTERS.search(label):
+            continue
+        core = label.strip()
+        base = core[:-1].rstrip() if core.endswith((".", "?", "!")) else core
+        if len(base) < 3:
+            base = core
+        if label in covered or core in covered or base in covered:
+            continue
+        if base in pending:
+            pending[base].extend({**source, "variant": label} for source in sources[label])
+        else:
+            pending[label] = sources[label].copy()
+    _merge("effects", sorted(finished | pending.keys(), key=lambda text: (text.casefold(), text)))
+    report = ROOT / "_work" / "effect_sources.jsonl"
+    report.parent.mkdir(exist_ok=True)
+    _write(report, "".join(json.dumps({"english": label, "sources": origins}, ensure_ascii=False) + "\n"
+                           for label, origins in pending.items()))
+    _say(f"效果选项出处：{report}")
 
 
 def fetch_images():
@@ -407,7 +446,7 @@ def status():
     _say("解包目录:", game.runtime if game.runtime.is_dir() else "无")
     applied = game.host_pkg is not None and (game.host_pkg / "zh_hook.py").is_file()
     _say("补丁状态:", "已安装" if applied else "未安装")
-    for name in ("content", "ui", "host"):
+    for name in ("content", "ui", "host", "effects"):
         data = tables.load(name)
         if data:
             _say(f"{name}: {sum(1 for v in data.values() if v)}/{len(data)} 已翻译")

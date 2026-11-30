@@ -1,6 +1,7 @@
 """The dictionaries: card names and texts (the Chinese card database matched to BabelCDB by passcode), the
 engine's system strings, and the hand-made translations in ``translations/``."""
 import collections
+from contextlib import closing
 import json
 import re
 import sqlite3
@@ -31,6 +32,7 @@ _EFFECT_WORDS = [
     (r"\breturn", "回到|返回"), (r"\bcontrol", "控制"),
 ]
 _EFFECT_WORDS = [(re.compile(e, re.I), re.compile(z)) for e, z in _EFFECT_WORDS]
+_EFFECT_COLUMNS = [f"str{i}" for i in range(1, 17)]
 
 # The English and Chinese strings.conf files use different numbers for these
 # labels.  They are also used as the short descriptions in duel effect-choice
@@ -100,7 +102,7 @@ def _same_effect(en, zh):
 def card_dicts(card_db_dir):
     """(names, texts): English card name -> Chinese, English card text (and effect string) -> Chinese."""
     zh = sqlite3.connect(f"file:{ZH_CDB}?mode=ro", uri=True)
-    cols = ["name", "desc"] + [f"str{i}" for i in range(1, 17)]
+    cols = ["name", "desc", *_EFFECT_COLUMNS]
     zh_rows = {r[0]: r[1:] for r in zh.execute(f"select id, {', '.join(cols)} from texts")}
     zh.close()
     names, texts = collections.defaultdict(collections.Counter), collections.defaultdict(collections.Counter)
@@ -129,6 +131,19 @@ def card_dicts(card_db_dir):
                     texts[en_s][zh_s] += 1
         con.close()
     return _majority(names), _majority(texts)
+
+
+def card_effect_sources(card_db_dir):
+    """English option labels with their database, card number, card name and effect slot."""
+    sources = collections.defaultdict(list)
+    for cdb in sorted(card_db_dir.glob("*.cdb")):
+        with closing(sqlite3.connect(f"{cdb.resolve().as_uri()}?mode=ro", uri=True)) as con:
+            for code, name, *labels in con.execute(f"select id, name, {', '.join(_EFFECT_COLUMNS)} from texts"):
+                for slot, label in enumerate(labels, 1):
+                    if label and label.strip():
+                        sources[label].append({"database": cdb.name, "card_id": code, "card_name": name,
+                                               "slot": f"str{slot}"})
+    return sources
 
 
 def _conf(path):
@@ -192,7 +207,9 @@ def _plurals(en):
     ph = PLACEHOLDER.findall(en)
     if len(set(ph)) < 2:
         return set()
-    return set(re.findall(r"[A-Za-z]\{(\w+)\}(?![A-Za-z])", en))
+    suffixes = re.findall(r"([A-Za-z]+)\{(\w+)\}(?![A-Za-z])", en)
+    # These suffixes carry values or qualifiers, e.g. "Lv3" and "45 gold each".
+    return {name for word, name in suffixes if word.lower() not in {"lv", "gold"}}
 
 
 def split_templates(table):

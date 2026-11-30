@@ -23,6 +23,7 @@ _PLACEHOLDER = re.compile(r"\{(\w*)\}")
 _LETTER = re.compile(r"[A-Za-z]")
 _LETTERS = re.compile(r"[A-Za-z]")
 _WORD = re.compile(r"[A-Za-z]{2,}")
+_ENGLISH_WORD = re.compile(r"\b[A-Z]?[a-z]{2,}\b")
 _DROP = frozenset({"effect_span"})
 # skipped keys (ids elsewhere) that also carry a text the page shows: a mini-game prize tier's condition, an
 # event's place name, the path a reward card comes from
@@ -205,7 +206,8 @@ class Translator:
                     values, score = {}, 0
                     for name, value in zip(names, m.groups()):
                         zh_value = self.text(value) if len(value) < len(s) else value
-                        if zh_value == value and value.count(" ") >= 3 and len(anchor.strip()) < 8:
+                        if (zh_value == value and value.count(" ") >= 3 and len(anchor.strip()) < 8
+                                and anchor != " chose: "):
                             break  # an English sentence in the gap of a short template ("Win {p0}"): only looks right
                         score += len(value) if zh_value != value else 0  # how much of the text it translates
                         values.setdefault(name, zh_value)
@@ -267,7 +269,7 @@ class Translator:
         return best[3] if best is not None else None
 
     # ------------------------------------------------------------------ JSON
-    def walk(self, node: Any, key: str | None = None) -> Any:
+    def walk(self, node: Any, key: str | None = None, *, effect_option: bool = False) -> Any:
         if isinstance(node, str):
             if key is not None and self._skipped(key):
                 # an id or kind stays as it is; under the keys that also carry a shown name or sentence, a text
@@ -279,6 +281,7 @@ class Translator:
             # their display name/label is an upgrade word ("Spellproof", "Decoy"), which may be skipped from
             # exact (unsafe in JS) or collide with a card name ("Decoy" -> 德科平). Look it up in ``words`` first.
             up_key = "name" if "upgrade_id" in node else ("label" if node.get("kind") == "upgrade" else None)
+            prompt_kind = node.get("kind") if "prompt_id" in node else None
             # a skipped key keeps its own text (an id, a kind), not what is nested under it ("deck": [cards]);
             # effect_span: the highlighted effect's place in the English text, wrong in the Chinese one
             out = {}
@@ -288,10 +291,14 @@ class Translator:
                 elif k == up_key and isinstance(v, str) and v in self.words:
                     out[k] = self.words[v]
                 else:
-                    out[k] = self.walk(v, k)
+                    out[k] = self.walk(v, k, effect_option=k == "options" and prompt_kind == "option")
+                    effect_text = (effect_option and k == "label") or (
+                        prompt_kind == "effect_yes_no" and k in ("title", "text"))
+                    if effect_text and isinstance(v, str) and _ENGLISH_WORD.search(out[k]):
+                        _note_miss(v)
             return out
         if isinstance(node, list):
-            return [self.walk(v, key) for v in node]
+            return [self.walk(v, key, effect_option=effect_option) for v in node]
         return node
 
     def _skipped(self, key: str) -> bool:

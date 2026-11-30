@@ -13,7 +13,7 @@
    - `I` 下载全部卡图（`cropped` / `small` / `full` 三种尺寸，包含当前内容中的未启用扩展卡；自动跳过已缓存，并从当前游戏内容读取卡片密码）
    - `R` 还原英文原版
    - `S` 查看状态（游戏版本、在线更新目录、补丁是否已安装、翻译完成度）
-   - `E` 提取游戏更新后新增的英文文本
+   - `E` 提取英文文本，包括卡库中的决斗效果选项
 3. 启动游戏。
 
 **游戏每次自动更新后都要重新打一次补丁**（更新会下载到新目录，新目录是未汉化的原版）。
@@ -74,6 +74,7 @@ zh-patch/
 | `content/<类别>.json` | 游戏内容：对话、剧情、遗物、卡片标签等，按游戏内容文件分类 | 2 |
 | `ui.json` | 界面脚本里的文字，`{0}` `{1}` 是游戏填的值 | 3 |
 | `host.json` | 主机 Python 代码里的文字，`{p0}` `{p1}` 是游戏填的值 | 3 |
+| `effects.json` | 卡库中的决斗效果选项，按英文排序。已由卡库或其他译表覆盖的选项会跳过，已完成的人工译文会保留 | 1 起 |
 | `common.json` | **手工修正表，优先级最高**，覆盖以上所有表 | 1 起 |
 | `fields.json` | 卡片字段/系列名：译文里引号（`「」` `""` `“”`）包住的英文按此换成中文，如 `"Arcana Force"` → `「秘仪之力」`。按 ygocdb 中文卡文里的写法生成（`_work/fields_from_desc.py`） | 1 起 |
 | `names.json` | 游戏卡片库（BabelCDB）里有、但 MyCard 中文库未收录的新卡名（从 ygocdb 精确匹配，如 `Knight of Twin Swords` → `二刀公爵`） | 1 起 |
@@ -81,7 +82,7 @@ zh-patch/
 | `words.json` | 强化名中多词的、或被代码比较而不能进其他表的 | 1 起 |
 | `GLOSSARY.md` | 术语表（翻译时遵守） | — |
 | `NAME_INDEX.md` | 名称对照与对齐记录：英文原文提到的卡名/系列名 → 游戏显示的中文名，译名不一致的条目，译文里还剩的英文名（含简称的候选卡）。补丁不读，由 `_work/name_index.py` 生成 | — |
-| `_misses.jsonl` | 游戏运行中仍没有译文的画面文字（自动记录；只记游戏实际发送的整段文字，不记拆分出来的片段；每次打补丁时把旧记录移到 `_work/`） | — |
+| `_misses.jsonl` | 游戏运行中漏译的原文。决斗效果选项和发动确认也会记录含英文词的结果。每次打补丁时把旧记录移到 `_work/` | — |
 | `content/_unused.json` | 游戏已删除文本的旧译文（文本加回来时自动恢复） | — |
 
 格式都是 `{"英文原文": "中文"}`。译文留空表示未翻译。占位符必须保留（可调整顺序）；只表示英文复数 "s" 的占位符（如 `card{1}`）可以省略。
@@ -90,15 +91,20 @@ zh-patch/
 
 ## 游戏更新后的流程
 
-1. 关闭游戏，`汉化补丁.bat` 选 `E`：扫描新版本，新英文条目以空译文加进翻译表，屏幕显示每类新增多少条。
-2. 翻译新增条目（手填，或用批量工具，见下）。
+1. 关闭游戏，在 `汉化补丁.bat` 选 `E`。新英文条目以空译文加入翻译表，屏幕显示每类新增数量。
+2. 翻译新增条目。决斗效果选项的卡名、卡号、数据库和槽位见 `_work/effect_sources.jsonl`，可用原文检索。
 3. 选 `3` 打补丁。
 4. 进游戏抽查，看 `translations/_misses.jsonl` 有没有新记录。
+
+### 补充运行中发现的漏译
+
+打补丁前的漏译记录会在每次应用补丁时从 `translations/_misses.jsonl` 移到 `_work/misses-时间戳.jsonl`。对照最新的这份记录补译：效果选项写入 `effects.json`，强化描述写入 `content/upgrades.json`，其他文本按所属表写入。确认记录中的条目都已处理后，删除这份已处理的 `_work/misses-时间戳.jsonl`，再选 `3` 重新应用补丁。补丁会自动归档当时的运行记录；游戏重启后，新漏译会重新写入 `translations/_misses.jsonl`。
 
 ### 批量翻译
 
 ```
 python\python.exe tools\batches.py split ui 12000 A      切出未翻译条目 → _work/batches/ui_A00.json …
+python\python.exe tools\batches.py split effects 12000 A 切出未翻译的决斗效果选项 → _work/batches/effects_A00.json …
 python\python.exe tools\batches.py check                 每批完成了多少
 python\python.exe tools\batches.py merge                 把 _work/batches/*.out.json 写回翻译表
 ```

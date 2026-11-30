@@ -1,6 +1,6 @@
 """Untranslated texts in batches for translators, and their translations back into the tables.
 
-    python\\python.exe tools\\batches.py split <ui|content> <max_chars> <tag>   texts without a translation
+    python\\python.exe tools\\batches.py split <ui|content|host|effects> <max_chars> <tag>   untranslated texts
                                                                           -> _work/batches/<name>_<tag><nn>.json
     python\\python.exe tools\\batches.py merge                              _work/batches/*.out.json -> translations/
     python\\python.exe tools\\batches.py check                              per batch: how many are translated
@@ -49,7 +49,7 @@ def _outputs(prefix):
 
 
 def merge():
-    for name in ("ui", "content", "host"):
+    for name in ("ui", "content", "host", "effects"):
         done = tables.update(name, _outputs(name))
         data = tables.load(name)
         print(name, "merged", done, "translated", sum(1 for v in data.values() if v), "/", len(data))
