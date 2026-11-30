@@ -190,6 +190,7 @@ class Translator:
     def _template(self, s: str) -> str | None:
         tried: set[int] = set()
         best_output, winner_score, winner_anchor_len = None, -1, -1
+        winner_english = float("inf")
         for word in ["", *_WORD.findall(s)]:
             for i in self.by_word.get(word, ()):
                 if i in tried:
@@ -216,9 +217,14 @@ class Translator:
                         if score > template_best_score:
                             best, template_best_score = values, score
                 if best is not None:
-                    if (template_best_score > winner_score or
-                            (template_best_score == winner_score and len(anchor.strip()) > winner_anchor_len)):
-                        best_output = _PLACEHOLDER.sub(lambda g: best.get(g.group(1), g.group(0)), zh)
+                    candidate = _PLACEHOLDER.sub(lambda g: best.get(g.group(1), g.group(0)), zh)
+                    english = len(_LETTERS.findall(candidate))
+                    if (english < winner_english or
+                            (english == winner_english and template_best_score > winner_score) or
+                            (english == winner_english and template_best_score == winner_score and
+                             len(anchor.strip()) > winner_anchor_len)):
+                        best_output = candidate
+                        winner_english = english
                         winner_score = template_best_score
                         winner_anchor_len = len(anchor.strip())
         return best_output
