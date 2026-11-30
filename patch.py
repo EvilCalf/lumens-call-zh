@@ -269,6 +269,9 @@ def apply(level):
             # Deck is also used in comparisons elsewhere; only change this button's displayed child.
             new, deck_button = re.subn(r'("data-fx-anchor":`deck`,onClick:\(\)=>[^,{}]+,children:)`Deck`', r'\1`卡组`', new)
             n += deck_button
+        if path.name.startswith("LobbyScreen-"):
+            new, deck_tab = re.subn(r'(\{id:`deck`,label:)`Deck`(,content:)', r'\1`卡组`\2', new)
+            n += deck_tab
         if path.name.startswith("BonfireScreen-"):
             new, bond_label = re.subn(r'(className:`bond-offer__text`,children:\[.{0,100}?children:)`bond`', r'\1`结缘`', new)
             n += bond_label
