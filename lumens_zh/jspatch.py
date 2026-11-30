@@ -176,9 +176,10 @@ ENUM_SITES = [
     # the English plural "s" glued after a translated word (`3 path tin` + `s`): Chinese has none
     (re.compile(r"(===1\?``:)`s`"), lambda m: m.group(1) + "``"),
     (re.compile(r"(!==1\?)`s`(:``)"), lambda m: m.group(1) + "``" + m.group(2)),
-    # sub.split(`-`).map(Cap).join(`-`)  ("Quick-Play" as one word, not "Quick"-"Play")
+    # Capitalize without the translated Cap function, then translate the entire subtype.
+    # Otherwise Quick-Play becomes 快速-播放 before the whole-name lookup can see it.
     (re.compile(r"([\w$]+)\.split\(`-`\)\.map\(([\w$]+)\)\.join\(`-`\)"),
-     lambda m: f"{_ZC}({m.group(1)}.split(`-`).map({m.group(2)}).join(`-`))"),
+     lambda m: f"{_ZC}({m.group(1)}.split(`-`).map(s=>s.charAt(0).toUpperCase()+s.slice(1)).join(`-`))"),
     # Type: name.replace(/(^|[\s-])(\w)/g, (e, t, n) => t + n.toUpperCase())  ("warrior" -> "Warrior")
     (re.compile(r"([\w$]+)\.replace\(/\(\^\|\[\\s-\]\)\(\\w\)/g,\(([\w$]+),([\w$]+),([\w$]+)\)=>\3\+\4\.toUpperCase\(\)\)"),
      lambda m: f"{_ZC}({m.group(0)})"),
