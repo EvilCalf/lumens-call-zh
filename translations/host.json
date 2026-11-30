@@ -6,6 +6,7 @@
  "Outcome": "结果",
  "Tier": "层级",
  "Usage": "用量",
+ "Litterbot: remove a card you were left holding": "垃圾机器人：移除1张决斗结束时留在手卡中的卡",
  "\"choice\" must be a list of option ids.": "\"choice\" 必须是选项 id 的列表。",
  "\"choice\" must contain option ids (strings).": "\"choice\" 必须包含选项 id（字符串）。",
  "The answer object needs a \"choice\" field.": "回答对象需要一个 \"choice\" 字段。",
