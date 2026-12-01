@@ -56,6 +56,8 @@ class Translator:
         self.exact: dict[str, str] = data.get("exact", {})
         self.names: dict[str, str] = data.get("names", {})
         self.words: dict[str, str] = data.get("words", {})
+        self.system: dict[str, str] = data.get("system", {})
+        self.archetypes: dict[str, str] = data.get("archetypes", {})
         self.skip_keys = frozenset(data.get("skip_keys", ()))
         self.cache: dict[str, str] = {}
         self.depth = 0  # only a text the host sent is a miss; the parts tried below are not
@@ -287,6 +289,8 @@ class Translator:
     # ------------------------------------------------------------------ JSON
     def walk(self, node: Any, key: str | None = None, *, effect_option: bool = False) -> Any:
         if isinstance(node, str):
+            if key == "archetypes":
+                return self.archetypes.get(node, node)
             if key is not None and self._skipped(key):
                 # an id or kind stays as it is; under the keys that also carry a shown name or sentence, a text
                 # the dictionary has word for word is translated ("needs": "With 5 nets", "path": "Junk Warriors")
@@ -302,10 +306,13 @@ class Translator:
             # effect_span: the highlighted effect's place in the English text, wrong in the Chinese one
             out = {}
             for k, v in node.items():
+                system_prompt = (effect_option and k == "label") or (prompt_kind is not None and k == "title")
                 if k in _DROP:
                     out[k] = None
                 elif k == up_key and isinstance(v, str) and v in self.words:
                     out[k] = self.words[v]
+                elif system_prompt and isinstance(v, str) and v in self.system:
+                    out[k] = self.system[v]
                 else:
                     out[k] = self.walk(v, k, effect_option=k == "options" and prompt_kind == "option")
                     effect_text = (effect_option and k == "label") or (

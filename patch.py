@@ -114,7 +114,7 @@ def _unsafe(game, backups):
 def build_tables(game, level, unsafe, *, skip_effects=False):
     """What each side gets: the hook's data and the bundles' lookup + templates."""
     names, card_texts = dicts.card_dicts(game.card_db_dir)
-    sys_exact, sys_tpl = dicts.system_strings(game.strings_conf())
+    sys_exact, sys_tpl = dicts.system_strings()
     exact = {**card_texts, **sys_exact}
     templates = dict(sys_tpl)
     js_templates = {}
@@ -196,6 +196,8 @@ def build_tables(game, level, unsafe, *, skip_effects=False):
         for v in unsafe & table.keys():
             del table[v]
     hook_data = {"exact": exact, "names": names, "templates": templates, "words": words, "skip_keys": SKIP_KEYS,
+                 "system": {en: common.get(en, zh) for en, zh in sys_exact.items() if en not in unsafe},
+                 "archetypes": {**fields, **dicts.load_translations("archetypes")},
                  "misses": str(dicts.TRANSLATIONS / "_misses.jsonl")}
     return hook_data, js_templates
 
@@ -411,6 +413,8 @@ def extract():
                 and t not in common and _prose(t)]
         _merge("host", host)
 
+    if system := dicts.system_sources(game.strings_conf()):
+        _merge("system", list(dict.fromkeys([*tables.load("system"), *system])))
     extract_card_effects(game, unsafe)
 
 
@@ -470,7 +474,7 @@ def status():
     _say("解包目录:", game.runtime if game.runtime.is_dir() else "无")
     applied = game.host_pkg is not None and (game.host_pkg / "zh_hook.py").is_file()
     _say("补丁状态:", "已安装" if applied else "未安装")
-    for name in ("content", "ui", "host", "effects"):
+    for name in ("content", "ui", "host", "effects", "system"):
         data = tables.load(name)
         if data:
             _say(f"{name}: {sum(1 for v in data.values() if v)}/{len(data)} 已翻译")

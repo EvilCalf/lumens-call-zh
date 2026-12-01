@@ -2,6 +2,7 @@
 engine's system strings, and the hand-made translations in ``translations/``."""
 import collections
 from contextlib import closing
+from itertools import count
 import json
 import re
 import sqlite3
@@ -9,12 +10,11 @@ import sqlite3
 from .paths import ROOT
 
 ZH_CDB = ROOT / "data" / "zh-cards.cdb"
-ZH_STRINGS = ROOT / "data" / "zh-strings.conf"
 TRANSLATIONS = ROOT / "translations"
 # ygo_engine.cards: the host shows BabelCDB texts without this note
 _UNOFFICIAL = re.compile(r"\s*\* The above text is unofficial and describes the card's functionality in the OCG\.\s*$")
-_CONF_LINE = re.compile(r"^!(system|victory|counter|setname)\s+(0x[0-9a-fA-F]+|\d+)\s+(.*)$")
-_PRINTF = re.compile(r"%(?:ls|s|d|u|x|X|lld|llu|c)")
+_SYSTEM_SOURCE = re.compile(r"^!(?:system|victory|counter)\s+(?:0x[0-9a-fA-F]+|\d+)\s+(.+)$")
+_SYSTEM_FORMAT = re.compile(r"%(?:ls|lld|llu|[sduxXc])|\{(\d*)(?::[dX])?\}")
 PLACEHOLDER = re.compile(r"\{(\w*)\}")
 
 
@@ -34,70 +34,6 @@ _EFFECT_WORDS = [
 _EFFECT_WORDS = [(re.compile(e, re.I), re.compile(z)) for e, z in _EFFECT_WORDS]
 _EFFECT_COLUMNS = [f"str{i}" for i in range(1, 17)]
 
-# The English and Chinese strings.conf files use different numbers for these
-# prompts and action labels. Match the English text to keep the card's actual
-# choice, including choices made while resolving an effect.
-_EFFECT_SYSTEM_TRANSLATIONS = {
-    "Add the card(s) to your hand": "加入手卡",
-    "Send the card(s) to the GY": "送去墓地",
-    "Select the card(s) to negate its effects": "请选择要使其效果无效的卡",
-    "Select the card(s) to change its ATK/DEF": "请选择要改变攻击力／守备力的卡",
-    "Select the card(s) to apply the effect to": "请选择要适用效果的卡",
-    "Select the card(s) to attach as material": "请选择要作为超量素材叠放的卡",
-    "Select the card(s) to return to the GY": "请选择要返回墓地的卡",
-    "Destroy Monster": "怪兽破坏",
-    "Destroy S/T": "魔陷破坏",
-    "Destroy Deck": "卡组破坏",
-    "Destroy Hand": "手卡破坏",
-    "Send to GY": "送去墓地",
-    "Send to Hand": "返回手卡",
-    "Send to Deck": "返回卡组",
-    "Banish": "卡片除外",
-    "Draw": "抽卡辅助",
-    "Search": "卡组检索",
-    "Change ATK/DEF": "攻守变化",
-    "Change Level/Rank": "等级/阶级变化",
-    "Position": "表示形式",
-    "Piercing": "穿刺伤害",
-    "Direct Attack": "直接攻击",
-    "Multi Attack": "多次攻击",
-    "Negate Activation": "发动无效",
-    "Negate Effect": "效果无效",
-    "Damage LP": "LP伤害",
-    "Recover LP": "LP回复",
-    "Special Summon": "特殊召唤",
-    "Non-effect-related": "非效果相关",
-    "Token-related": "衍生物",
-    "Fusion-related": "融合相关",
-    "Ritual-related": "仪式相关",
-    "Synchro-related": "同调相关",
-    "Xyz-related": "超量相关",
-    "Link-related": "连接相关",
-    "Counter-related": "指示物",
-    "Gamble": "幸运",
-    "Control": "控制权",
-    "Move Zones": "移动区域",
-    "Activate": "发动",
-    "Normal Summon": "召唤",
-    "Set": "盖放",
-    "Flip Summon": "反转召唤",
-    "To Defense": "守备表示",
-    "To Attack": "攻击表示",
-    "Attack": "攻击",
-    "View": "查看列表",
-    "S/T Set": "当魔法卡盖放",
-    "Activate it as a Pendulum Spell": "在灵摆区域发动",
-    "Resolve effect": "效果处理",
-    "Reset effect": "效果重置",
-    "Pendulum Summon": "灵摆召唤",
-    "Fusion Summon": "融合召唤",
-    "Ritual Summon": "仪式召唤",
-    "Synchro Summon": "同调召唤",
-    "Xyz Summon": "超量召唤",
-    "Link Summon": "连接召唤",
-}
-
-
 def _same_effect(en, zh):
     """Whether the Chinese effect string ``zh`` is plausibly the English ``en``: every action the English
     names is in the Chinese, and it names at least one."""
@@ -107,13 +43,13 @@ def _same_effect(en, zh):
 
 def card_dicts(card_db_dir):
     """(names, texts): English card name -> Chinese, English card text (and effect string) -> Chinese."""
-    zh = sqlite3.connect(f"file:{ZH_CDB}?mode=ro", uri=True)
+    zh = sqlite3.connect(f"{ZH_CDB.resolve().as_uri()}?mode=ro", uri=True)
     cols = ["name", "desc", *_EFFECT_COLUMNS]
     zh_rows = {r[0]: r[1:] for r in zh.execute(f"select id, {', '.join(cols)} from texts")}
     zh.close()
     names, texts = collections.defaultdict(collections.Counter), collections.defaultdict(collections.Counter)
     for cdb in sorted(card_db_dir.glob("*.cdb")):
-        con = sqlite3.connect(f"file:{cdb}?mode=ro", uri=True)
+        con = sqlite3.connect(f"{cdb.resolve().as_uri()}?mode=ro", uri=True)
         for row in con.execute(f"select id, {', '.join(cols)} from texts"):
             z = zh_rows.get(row[0])
             if z is None:
@@ -130,10 +66,13 @@ def card_dicts(card_db_dir):
             # only long, card-specific ones ("Discard" would otherwise become 手牌丢弃 on every button)
             en_strs = [x for x in row[3:] if x and x.strip()]
             zh_strs = [x for x in z[2:] if x and x.strip()]
-            if len(en_strs) != len(zh_strs) or not all(_same_effect(a, b) for a, b in zip(en_strs, zh_strs)):
+            if len(en_strs) != len(zh_strs):
                 continue
-            for en_s, zh_s in zip(row[3:], z[2:]):
-                if en_s and zh_s and len(en_s.split()) >= 4 and zh_s.strip():
+            pairs = list(zip(en_strs, zh_strs, strict=True))
+            if not all(_same_effect(a, b) for a, b in pairs):
+                continue
+            for en_s, zh_s in pairs:
+                if len(en_s.split()) >= 4:
                     texts[en_s][zh_s] += 1
         con.close()
     return _majority(names), _majority(texts)
@@ -152,47 +91,24 @@ def card_effect_sources(card_db_dir):
     return sources
 
 
-def _conf(path):
-    out = {}
-    for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
-        m = _CONF_LINE.match(line.strip())
-        if m:
-            # the Chinese setnames carry the Japanese name after a tab
-            out[(m.group(1), int(m.group(2), 0))] = m.group(3).split("\t")[0].strip()
-    return out
+def system_sources(strings_conf):
+    """Source texts from the installed English engine configuration."""
+    if strings_conf is None:
+        return []
+    return list(dict.fromkeys(
+        match[1] for line in strings_conf.read_text(encoding="utf-8-sig").splitlines()
+        if (match := _SYSTEM_SOURCE.match(line.strip()))
+    ))
 
 
-def system_strings(strings_conf):
-    """(exact, templates) from both strings.conf files, with text matching for known mismatched IDs."""
-    exact, templates = {}, {}
-    if strings_conf is None or not ZH_STRINGS.is_file():
-        return exact, templates
-    en, zh = _conf(strings_conf), _conf(ZH_STRINGS)
-    for k, en_text in en.items():
-        if k[0] == "system":
-            zh_text = _EFFECT_SYSTEM_TRANSLATIONS.get(en_text)
-            if zh_text:
-                exact.setdefault(en_text, zh_text)
-                continue
-            # Unknown text in these ranges cannot safely borrow the Chinese ID's label.
-            if 573 <= k[1] < 580 or 1100 <= k[1] < 1200:
-                continue
-        zh_text = zh.get(k)
-        if not zh_text or zh_text == en_text:
-            continue
-        if len(en_text.split()) == 1 and k[0] == "system":
-            continue  # one word ("Discard", "Confirm") is also a button label; the UI table translates those
-        if _PRINTF.search(en_text):
-            n = iter(range(100))
-            en_t = _PRINTF.sub(lambda _: "{p%d}" % next(n), en_text)
-            n = iter(range(100))
-            zh_t = _PRINTF.sub(lambda _: "{p%d}" % next(n), zh_text)
-            # with two or more, the two clients do not always fill them in the same order
-            if PLACEHOLDER.findall(en_t) == PLACEHOLDER.findall(zh_t) == ["p0"]:
-                templates[en_t] = zh_t
-        else:
-            exact.setdefault(en_text, zh_text)
-    return exact, templates
+def system_strings():
+    """Translate system prompts, win reasons and counters by their English text."""
+    translations = {}
+    for text, zh in load_translations("system").items():
+        indexes = count()
+        key = _SYSTEM_FORMAT.sub(lambda m: "{p" + (m[1] or str(next(indexes))) + "}", text)
+        translations[key] = zh
+    return split_templates(translations)
 
 
 def load_translations(name):

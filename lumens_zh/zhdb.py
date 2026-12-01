@@ -11,7 +11,7 @@ DATA = ROOT / "data"
 STAMP = DATA / "zh-db.json"          # the GitHub blob sha of each local file
 REPO = "mycard/ygopro-database"
 FOLDER = "locales/zh-CN"
-FILES = {"cards.cdb": DATA / "zh-cards.cdb", "strings.conf": DATA / "zh-strings.conf"}
+FILES = {"cards.cdb": DATA / "zh-cards.cdb"}
 TIMEOUT_S = 20
 USER_AGENT = "lumens-call-zh-patch"
 
