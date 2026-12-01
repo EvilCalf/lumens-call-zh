@@ -1,4 +1,6 @@
-# _work：可重跑的翻译流水线
+# _work：历史翻译流水线
+
+> 以下工具和流程曾使用百鸽数据，现已停用；当前补丁的卡名和卡文以 MyCard 为准。请勿照旧流程更新卡名。
 
 在 `zh-patch` 目录下运行（`python\python.exe _work\<脚本>`）。`ygocdb\cards.json`（`ygocdb-cards.zip` 解压而来）是外部数据，用 `ygocdb_update.py` 更新。
 

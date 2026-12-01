@@ -41,7 +41,7 @@
 
 带 `id`、`kind`、`type` 等字段名的值不翻译（见 `patch.py` 的 `SKIP_KEYS`）。界面代码里拿来做比较的文字（`x === "Cancel"`）两边都不翻，避免改坏逻辑。
 
-译好的中文里如果还留着英文卡名或字段名，打补丁时会再处理一遍：引号里对不上的字段/系列名先查 `fields.json`，换成 `「中文名」`；然后是英文卡名——对得上卡片库或 `names.json` 的换成 `「中文卡名」`。一段英文里只要还有不认识的单词（`T.G. Beast`），整段就保留英文，免得把长名字切成两半。
+译好的中文里如果还留着英文卡名或字段名，打补丁时会再处理一遍：引号里对不上的字段/系列名先查 `fields.json`，换成 `「中文名」`；然后是英文卡名——对得上 MyCard 卡片库的换成 `「中文卡名」`。一段英文里只要还有不认识的单词（`T.G. Beast`），整段就保留英文，免得把长名字切成两半。
 
 ## 文件
 
@@ -77,9 +77,9 @@ zh-patch/
 | `effects.json` | 卡库中的决斗效果选项，按英文排序。已由卡库或其他译表覆盖的选项会跳过，已完成的人工译文会保留 | 1 起 |
 | `system.json` | 引擎的系统提示、选项按钮、指示物和胜利原因，键为英文原文。格式化参数在译文中写为 `{p0}`、`{p1}` 等 | 1 起 |
 | `common.json` | **手工修正表，优先级最高**，覆盖以上所有表 | 1 起 |
-| `fields.json` | 卡片字段/系列名：译文里引号（`「」` `""` `“”`）包住的英文按此换成中文，如 `"Arcana Force"` → `「秘仪之力」`。按 ygocdb 中文卡文里的写法生成（`_work/fields_from_desc.py`） | 1 起 |
+| `fields.json` | 卡片字段/系列名：译文里引号（`「」` `""` `“”`）包住的英文按此换成中文，如 `"Arcana Force"` → `「秘仪之力」`，使用现有 MyCard 体系译名 | 1 起 |
 | `archetypes.json` | 卡片资料里的系列名补充译表，优先于 `fields.json` 中的同一原文 | 1 起 |
-| `names.json` | 游戏卡片库（BabelCDB）里有、但 MyCard 中文库未收录的新卡名（从 ygocdb 精确匹配，如 `Knight of Twin Swords` → `二刀公爵`） | 1 起 |
+| `names.json` | 历史补充译名表；当前补丁不读取 | — |
 | `enums.json` | 卡片类型、种族、属性 | 1 起 |
 | `words.json` | 强化名中多词的、或被代码比较而不能进其他表的 | 1 起 |
 | `GLOSSARY.md` | 术语表（翻译时遵守） | — |
@@ -161,5 +161,4 @@ python\python.exe -c "import sys;sys.path.insert(0,'.');from lumens_zh import ta
 ## 数据来源
 
 - 中文卡名、卡片效果、系统字符串：[mycard/ygopro-database](https://github.com/mycard/ygopro-database) `locales/zh-CN`
-- 游戏卡片库没有的卡名：[ygocdb.com](https://ygocdb.com/api/v0/cards.zip)（百鸽，含简中/官方译名）
 - 游戏内容、界面、主机文字：AI 翻译 + 人工修正，术语见 `translations/GLOSSARY.md`

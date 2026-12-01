@@ -121,8 +121,6 @@ def build_tables(game, level, unsafe, *, skip_effects=False):
     templates = dict(sys_tpl)
     js_templates = {}
     words = {}
-    extra = dicts.load_translations("names")  # real cards from ygocdb missing in zh-cards.cdb
-    names.update(extra)
     namer = dicts.CardNamer(names)
     fields = dicts.load_translations("fields")  # archetype/series names kept in 「」: "Arcana Force" → 秘仪之力
 
