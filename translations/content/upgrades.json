@@ -81,7 +81,7 @@
  "If this Set card is destroyed by your opponent's card effect, draw 1 card.": "若盖放的此卡被对手的卡的效果破坏，抽1张卡。",
  "Concealed": "隐匿",
  "Once per turn, while Set, this card cannot be destroyed by card effects.": "每回合1次，盖放状态的此卡不会被卡的效果破坏。",
- "Can attack your opponent directly, unless they control a Toon monster, in which case this card must target a Toon monster for its attacks.": "可以直接攻击对手，但对手控制卡通怪兽的场合，此卡必须以卡通怪兽为攻击对象。",
+ "Can attack your opponent directly, unless they control a Toon monster, in which case this card must target a Toon monster for its attacks. A monster with the Toon upgrade counts as a Toon monster for this.": "可以直接攻击对手，除非对手控制卡通怪兽；此时这张卡必须以卡通怪兽为攻击对象。拥有卡通强化的怪兽也视为卡通怪兽。",
  "Number {n}": "No.{n}",
  "Cannot be destroyed by battle, except by an Xyz Monster or another Number monster. You still take the battle damage.": "不会被战斗破坏，但超量怪兽或其他「No.」怪兽除外。你仍会受到战斗伤害。",
  "Timelord": "时械神",
@@ -97,7 +97,7 @@
  "+500 ATK/DEF. When it is destroyed on the field and sent to the Graveyard, Special Summon it from the Graveyard; it is without this upgrade for the rest of the Duel.": "攻击力/守备力+500。此卡在场上被破坏送去墓地时，从墓地将其特殊召唤；本场决斗剩余时间内它不再拥有此强化。",
  "Also treated as a Dragon. Once per Duel, when you Set a Spell or Trap, you can Special Summon this card from your hand.": "也当作龙族使用。每场决斗1次，你盖放魔法或陷阱时，可以从手卡将此卡特殊召唤。",
  "ZW": "ZW",
- "During your Main Phase, you can equip this monster from your hand or field to a monster you control. That monster gains ATK equal to half this card's original ATK. If it would be destroyed, destroy this card instead. While equipped, this card is an Equip Spell, not a monster.": "在你的主要阶段，可以将手卡或场上的此怪兽给你控制的1只怪兽装备。那只怪兽的攻击力上升此卡原本攻击力一半的数值。那只怪兽要被破坏的场合，改为将此卡破坏。装备期间，此卡是装备魔法而非怪兽。",
+ "During your Main Phase, you can target 1 monster you control; equip this monster from your hand or field to that target. That monster gains ATK equal to half this card's original ATK. If it would be destroyed, destroy this card instead. While equipped, this card is an Equip Spell, not a monster.": "自己的主要阶段，可以选择自己控制的1只怪兽，将手牌或场上的这只怪兽装备给它。那只怪兽的攻击力上升这张卡原本攻击力的一半。它将被破坏时，作为代替破坏这张卡。装备期间，这张卡视为装备魔法卡，不视为怪兽。",
  "Its effects ignore their own 'once per turn' and 'you can only use/activate ... once per turn' restrictions. A player can only have 1 Pre-Errata card.": "其效果无视自身的「每回合1次」和「每回合只能使用/发动……1次」限制。每名玩家只能拥有1张「勘误前」卡。",
  "Topdecked": "顶抽",
  "If you draw this card for your normal draw while you have no other cards in your hand, you can reveal it: a monster, you can Special Summon it ignoring its Summoning conditions; a Spell or Trap, you can activate it this turn (even a Trap, from your hand), and then draw 1 card.": "你手卡没有其他卡时，若通常抽卡抽到此卡，可以将其公开：若是怪兽，可以无视召唤条件将其特殊召唤；若是魔法或陷阱，本回合可以将其发动（陷阱也能从手卡发动），然后抽1张卡。",
@@ -126,7 +126,7 @@
  "When applied, roll one error and it stays. Level error: Level +1 or -1 (your choice). Stat error: ATK and DEF are swapped. Attribute error: the Attribute becomes one you choose. Name error: the name is misspelled, so it is not the same card as its other copies for copy limits and for once-per-turn name restrictions. Wrong art: no rules change. Foil shift: the card sells for 100 gold at a Shop (the Pack Vendor pays 80%).": "应用时随机产生一种错误并永久保留。等级错误：等级+1或-1（由你选择）。数值错误：攻击力和守备力互换。属性错误：属性变为你选择的属性。名称错误：名字拼错，因此在同名卡张数限制和每回合1次的同名限制上，它与其他同名卡不视为同一张卡。错画：规则不变。闪面偏移：此卡在商店售价100金币（卡包商人支付80%）。",
  "Starts each Duel as a stone tablet beside your field instead of in your Deck. Once per Duel, during your Main Phase, pay its Level (or Rank) x 300 LP: Special Summon it ignoring Summoning conditions. If it is destroyed, it returns to the tablet for the rest of the Duel and you take half the LP you paid as damage.": "每场决斗开始时作为石板置于你的场地旁，而不在卡组中。每场决斗1次，在你的主要阶段，支付其等级（或阶级）x 300基本分：无视召唤条件将其特殊召唤。若它被破坏，本场决斗剩余时间内回到石板，你受到所支付基本分一半的伤害。",
  "Tiny": "迷你",
- "Monster only. This card's original ATK and DEF become 100 and 200 and its Level becomes 1. Not for Xyz Monsters.": "仅限怪兽。此卡原本攻击力和守备力变为100和200，等级变为1。不适用于超量怪兽。",
+ "Monster only. This card's original ATK and DEF become 300 and 200 and its Level becomes 1. Not for Xyz Monsters.": "仅限怪兽。这张卡的原本攻击力和守备力变为300和200，等级变为1。不适用于超量怪兽。",
  "Signed": "签名",
  "Monster only. The Showman's signature: +100 ATK.": "仅限怪兽。表演家的签名：攻击力+100。",
  "This card cannot be used in a Duel: it cannot be Summoned or Set and its effects cannot be activated. It can still be discarded, sent to the Graveyard or used as a cost": "此卡不能在决斗中使用：不能召唤或盖放，效果也不能发动。但仍可以被丢弃、送去墓地或作为代价使用",
@@ -142,6 +142,5 @@
  "Eria's": "水灵之契",
  "Bond with Eria: this card is WATER. The first time each Duel this card would be destroyed by battle, it is not destroyed.": "与艾莉娅结缘：此卡为水属性。每场决斗中此卡第一次要被战斗破坏时，不会被破坏。",
  "Wynn's": "风灵之契",
- "Bond with Wynn: this card is WIND. Once per Duel, when this card is Summoned: return 1 Set Spell/Trap your opponent controls to the hand.": "与薇茵结缘：此卡为风属性。每场决斗1次，此卡召唤时：将对手控制的1张盖放的魔法/陷阱卡返回手卡。",
- "Bond with Lyna: this card is LIGHT. When this card is Summoned: its owner gains 250 LP.": "与莱娜结缘：此卡为光属性。此卡召唤时：其持有者回复250基本分。"
+ "Bond with Wynn: this card is WIND. Once per Duel, when this card is Summoned: return 1 Set Spell/Trap your opponent controls to the hand.": "与薇茵结缘：此卡为风属性。每场决斗1次，此卡召唤时：将对手控制的1张盖放的魔法/陷阱卡返回手卡。"
 }

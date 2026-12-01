@@ -31,5 +31,7 @@
  "Keep It Clean": "干干净净",
  "Beat this map's Boss after it has cheated at most once.": "在本地图首领最多作弊一次的情况下击败它。",
  "Overkill": "过量伤害",
- "Finish your opponent with at least {n} damage more than its last LP.": "最后一击造成的伤害比对手剩余基本分至少多{n}。"
+ "Finish your opponent with at least {n} damage more than its last LP.": "最后一击造成的伤害比对手剩余基本分至少多{n}。",
+ "Exactly Zero": "恰好归零",
+ "Finish your opponent with damage that is exactly its last LP.": "以恰好等于对手剩余基本分的伤害击败对手。"
 }
