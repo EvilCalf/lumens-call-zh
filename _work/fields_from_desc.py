@@ -1,16 +1,17 @@
 r"""Series/field names as the Chinese card texts write them: for every card, the quoted names of its English text
-("Labrynth") against the 「」 names of its ygocdb text (cn_name / text.desc), paired across all cards.
+("Labrynth") against the 「」 names of its MyCard text, paired across all cards.
 
     python\python.exe _work\fields_from_desc.py [--write]  → _work\fields_desc.json, _work\fields_desc.txt
                                                             (--write: also translations\fields.json)
 
-A name is taken when one Chinese name goes with it on most of its cards; card names pair with their cn_name.
+A name is taken when one Chinese name goes with it on most of its cards; card names pair with their MyCard name.
 """
 import collections, json, re, sqlite3, sys
 
 ROOT = r"d:\Games\lumens-call\zh-patch"
 sys.path.insert(0, ROOT)
 from lumens_zh.paths import Game
+from lumens_zh import dicts
 
 EN_Q = re.compile(r"\"([^\"\n]{1,60})\"")
 ZH_Q = re.compile(r"「([^」\n]{1,60})」")
@@ -18,11 +19,12 @@ MIN_SHARE = 0.6
 
 
 def load():
-    db = json.load(open(ROOT + r"\_work\ygocdb\cards.json", encoding="utf-8"))
-    zh = {}
-    for c in db.values():
-        t = c.get("text") or {}
-        zh[c["id"]] = (c.get("cn_name") or "", (t.get("pdesc") or "") + "\n" + (t.get("desc") or ""))
+    con = sqlite3.connect(f"{dicts.ZH_CDB.resolve().as_uri()}?mode=ro", uri=True)
+    try:
+        zh = {cid: (name or "", desc or "") for cid, name, desc in
+              con.execute("select id, name, desc from texts")}
+    finally:
+        con.close()
     en = {}
     for cdb in sorted(Game().card_db_dir.glob("*.cdb")):
         con = sqlite3.connect(f"file:{cdb}?mode=ro", uri=True)
@@ -105,19 +107,15 @@ NAME_LIKE = re.compile(r"[A-Z@][A-Za-z0-9'’.\-/!&☆]*(?: (?:[A-Z0-9][A-Za-z0-
 
 
 def write_fields(series, card_terms):
-    """translations/fields.json with the card texts' names: a card's own name is its cn_name (when the texts
+    """translations/fields.json with the card texts' names: a card's own name is its MyCard name (when the texts
     quote it as that card, not as a series of the same name), a series name the one its cards' texts use.
     Everything else in fields.json is kept. The old → new values go to _work/fields_desc_changes.json."""
     path = ROOT + r"\translations\fields.json"
     fields = json.load(open(path, encoding="utf-8"))
-    db = json.load(open(ROOT + r"\_work\ygocdb\cards.json", encoding="utf-8")).values()
-    cn = {}
-    for c in db:
-        if c.get("en_name") and c.get("cn_name"):
-            cn.setdefault(c["en_name"], c["cn_name"])
+    cn, _ = dicts.card_dicts(Game().card_db_dir)
     changes = {}
     for term, zh in list(fields.items()):
-        if term in card_terms and cn[term] != zh:
+        if term in card_terms and term in cn and cn[term] != zh:
             changes[term] = (zh, cn[term])
             fields[term] = cn[term]
     for term, zh in series.items():

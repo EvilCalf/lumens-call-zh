@@ -32,13 +32,6 @@ def lexicon():
     for en in GAME_CARDS:
         if known.get(en):
             lex[en] = (known[en], "游戏原创")
-    for en, zh in dicts.load_translations("names").items():
-        lex[en] = (zh, "names.json")
-    # ygocdb cn_name (the names its card texts use; MyCard has the same for every card both have)
-    db = json.load(open(ROOT + r"\_work\ygocdb\cards.json", encoding="utf-8"))
-    for c in db.values():
-        if c.get("en_name") and c.get("cn_name"):
-            lex[c["en_name"]] = (c["cn_name"], "卡片库")
     cards, _ = dicts.card_dicts(Game().card_db_dir)
     for en, zh in cards.items():
         lex[en] = (zh, "卡片库")
@@ -141,9 +134,8 @@ def main():
         f"自动生成：`python\\python.exe _work\\name_index.py`（{time.strftime('%Y-%m-%d')}）。翻译表或卡片库更新后重跑。",
         "补丁不读这个文件，它用来人工对齐译名：新增文本照这里的中文名翻，不一致的按这里改。",
         "",
-        "中文名的来源（优先级从高到低）：卡片库＝ygocdb 的 cn_name（与游戏显示的 MyCard 卡名相同）；"
-        "names.json＝两者都没有的新卡；游戏原创＝游戏自制卡在翻译表里的译名；"
-        "fields.json＝系列/字段名，按中文卡文（ygocdb text.desc）里的写法。",
+        "中文名的来源（优先级从高到低）：卡片库＝MyCard；游戏原创＝游戏自制卡在翻译表里的译名；"
+        "fields.json＝系列/字段名。候选结果应结合 MyCard 卡文和上下文人工核对。",
         "",
     ]
     n_mis = sum(len(v) for v in mismatches.values())

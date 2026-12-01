@@ -1,17 +1,10 @@
-# _work：历史翻译流水线
+# _work：翻译维护工具
 
-> 以下工具和流程曾使用百鸽数据，现已停用；当前补丁的卡名和卡文以 MyCard 为准。请勿照旧流程更新卡名。
+在 `zh-patch` 目录下运行（`python\python.exe _work\<脚本>`）。卡名和卡文使用 `data/zh-cards.cdb` 中的 MyCard 数据。
 
-在 `zh-patch` 目录下运行（`python\python.exe _work\<脚本>`）。`ygocdb\cards.json`（`ygocdb-cards.zip` 解压而来）是外部数据，用 `ygocdb_update.py` 更新。
+## 卡名、系列名核对
 
-## 卡名、系列名的标准：ygocdb
-
-卡名用 ygocdb 的 `cn_name`（MyCard 中文库的卡名与它相同），系列/字段名用中文卡文 `text.desc` 里「」的写法。ygocdb 更新后：
-
-1. `ygocdb_update.py` 从 ygocdb.com 下载最新 `cards.zip`，更新 `ygocdb\cards.json`（需要联网；已是最新就不下载）
-2. `ygocdb_compare.py`（可选）确认 MyCard 卡名、卡文仍与 ygocdb 一致
-3. `fields_from_desc.py --write` 逐张卡把英文卡文引号中的名字和中文卡文「」中的名字配对 → `fields_desc.json` / `.txt`（`=` 一致、`≠` 不同、`新` 卡文新增、`缺` 卡文里查不到），并写进 `translations/fields.json`。人工指定的名字（`MANUAL`，如 True Draco 真龙士、True King 真龙皇）优先于卡文。改掉的旧值累计记在 `fields_desc_changes.json`，下一步用它
-4. `align_names.py`，然后 `name_index.py`（见下）
+`fields_from_desc.py` 按卡片 ID 配对游戏英文卡文和 MyCard 中文卡文，生成 `fields_desc.json` / `.txt` 候选报告。`--write` 会同时修改 `translations/fields.json`，结果需要人工审阅；人工指定的系列名优先。之后可以使用 `align_names.py --report` 和 `name_index.py` 检查译名。
 
 ## 把译文里剩下的英文名写回翻译表
 
