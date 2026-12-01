@@ -35,10 +35,16 @@ _EFFECT_WORDS = [(re.compile(e, re.I), re.compile(z)) for e, z in _EFFECT_WORDS]
 _EFFECT_COLUMNS = [f"str{i}" for i in range(1, 17)]
 
 # The English and Chinese strings.conf files use different numbers for these
-# labels.  They are also used as the short descriptions in duel effect-choice
-# prompts, so matching them by (kind, number) can silently assign one effect
-# to another.  Keep this mapping text-based and explicit.
+# prompts and action labels. Match the English text to keep the card's actual
+# choice, including choices made while resolving an effect.
 _EFFECT_SYSTEM_TRANSLATIONS = {
+    "Add the card(s) to your hand": "加入手卡",
+    "Send the card(s) to the GY": "送去墓地",
+    "Select the card(s) to negate its effects": "请选择要使其效果无效的卡",
+    "Select the card(s) to change its ATK/DEF": "请选择要改变攻击力／守备力的卡",
+    "Select the card(s) to apply the effect to": "请选择要适用效果的卡",
+    "Select the card(s) to attach as material": "请选择要作为超量素材叠放的卡",
+    "Select the card(s) to return to the GY": "请选择要返回墓地的卡",
     "Destroy Monster": "怪兽破坏",
     "Destroy S/T": "魔陷破坏",
     "Destroy Deck": "卡组破坏",
@@ -157,19 +163,20 @@ def _conf(path):
 
 
 def system_strings(strings_conf):
-    """(exact, templates) from the engine's strings.conf and the Chinese one, matched by kind and number."""
+    """(exact, templates) from both strings.conf files, with text matching for known mismatched IDs."""
     exact, templates = {}, {}
     if strings_conf is None or not ZH_STRINGS.is_file():
         return exact, templates
     en, zh = _conf(strings_conf), _conf(ZH_STRINGS)
     for k, en_text in en.items():
-        # Effect category/action IDs differ between the English and Chinese
-        # strings.conf files.  Match the actual label instead of the number.
-        if k[0] == "system" and 1100 <= k[1] < 1200:
+        if k[0] == "system":
             zh_text = _EFFECT_SYSTEM_TRANSLATIONS.get(en_text)
             if zh_text:
                 exact.setdefault(en_text, zh_text)
-            continue
+                continue
+            # Unknown text in these ranges cannot safely borrow the Chinese ID's label.
+            if 573 <= k[1] < 580 or 1100 <= k[1] < 1200:
+                continue
         zh_text = zh.get(k)
         if not zh_text or zh_text == en_text:
             continue
