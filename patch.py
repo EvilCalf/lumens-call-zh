@@ -259,8 +259,23 @@ def apply(level):
             original, core_names = re.subn(r'(id:`dark_world`,name:)`Dark World`', r'\1`暗黑界`', original)
         else:
             core_names = 0
+        # These display labels also occur in comparisons and identifiers elsewhere, so translate only
+        # their known presentation sites rather than adding globally unsafe dictionary entries.
+        scoped = 0
+        if level >= 3 and path.name.startswith("LobbyScreen-"):
+            before = original
+            original = original.replace("title:d?`You`:`Party`,className:`lobby__party`",
+                                        "title:d?`你`:`队伍`,className:`lobby__party`")
+            scoped += int(original != before)
+        if level >= 3 and path.name.startswith("RunSummary-"):
+            before = original
+            original = original.replace("children:`Deck`}),R&&", "children:`卡组`}),R&&")
+            scoped += int(original != before)
+            before = original
+            original = original.replace("k===1?`item`:`items`", "k===1?`件`:`件`")
+            scoped += int(original != before)
         new, n = patcher.patch(original)
-        n += core_names
+        n += core_names + scoped
         # "you" is also used as an internal value, so translate only the visible player badge.
         new, badge_you = re.subn(r'(className:`ui-badge__you`,children:)`you`', r'\1`你`', new)
         n += badge_you
