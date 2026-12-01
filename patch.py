@@ -272,6 +272,15 @@ def apply(level):
             before = original
             original = original.replace('`${e} ${e===1?`heart`:`hearts`}`', '`${e}颗心`')
             scoped += int(original != before)
+        if level >= 3 and path.name.startswith("Closeups-"):
+            before = original
+            original = original.replace("field_spell:`Field`,graveyard:`GY`,banished:`Banish`",
+                                        "field_spell:`Field`,graveyard:`墓地`,banished:`Banish`")
+            scoped += int(original != before)
+            before = original
+            original = original.replace("name:r===`deck`?`Deck`:`Extra`,count:i,className:`duel-stack__label`",
+                                        "name:r===`deck`?`卡组`:`额外`,count:i,className:`duel-stack__label`")
+            scoped += int(original != before)
         if level >= 3 and path.name.startswith("RunSummary-"):
             before = original
             original = original.replace("children:`Deck`}),R&&", "children:`卡组`}),R&&")
