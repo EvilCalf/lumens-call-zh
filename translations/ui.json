@@ -8029,5 +8029,13 @@
  "Highdragon": "高等龙族",
  "Omegapsychic": "欧米伽念动力族",
  "Celestialwarrior": "天界战士族",
- "{0} revealed {1}": "{0}公开了{1}"
+ "{0} revealed {1}": "{0}公开了{1}",
+ "{0} drew {1}": "{0}抽了{1}",
+ "{0} summoned {1}{2}": "{0}召唤了{1}{2}",
+ "a monster": "一只怪兽",
+ "a set monster": "一只盖放的怪兽",
+ "no damage": "没有伤害",
+ " DEF": " 守备力",
+ "directly": "直接攻击",
+ "{0} takes {1}": "{0}受到{1}伤害"
 }
