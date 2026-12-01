@@ -53,6 +53,8 @@ SKIP_KEYS = sorted({
 # for English) and shrink the text block padding/gap so tall cut-ins don't clip at the bottom.
 ZH_CSS = """/* zh-patch: the page's small labels, for Chinese */
 .duel-card__badge { white-space: nowrap; word-break: keep-all; }
+.corruption__mod { grid-template-columns: max-content max-content minmax(0, 1fr); column-gap: var(--sp-1); }
+.corruption__mod-detail { min-width: 0; overflow-wrap: anywhere; }
 .md-band__text .ui-badge { text-shadow: none; }
 .duel-os-dialog .duel-prompt__foot > .duel-prompt__actions > .ui-button:not(.duel-prompt__decline):not(.duel-prompt__confirm) { grid-area: 1/3; justify-self: end; }
 .duel-os-dialog .duel-prompt__foot > .duel-prompt__actions > .ui-button:first-child:not(:last-child):not(.duel-prompt__decline):not(.duel-prompt__confirm) { grid-area: 1/1; justify-self: start; }
