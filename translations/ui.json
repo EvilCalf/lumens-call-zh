@@ -8017,5 +8017,7 @@
  " expansion": " 个扩展包",
  "{0} of {1}": "{0}/{1}",
  "the card worth most": "最值钱的那张",
- "{0} {1} left": "剩余{0}次"
+ "{0} {1} left": "剩余{0}次",
+ "you have": "你",
+ "one of you has": "你们其中一人"
 }
