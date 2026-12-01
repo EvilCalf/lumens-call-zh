@@ -269,6 +269,9 @@ def apply(level):
             original = original.replace("title:d?`You`:`Party`,className:`lobby__party`",
                                         "title:d?`你`:`队伍`,className:`lobby__party`")
             scoped += int(original != before)
+            before = original
+            original = original.replace('`${e} ${e===1?`heart`:`hearts`}`', '`${e}颗心`')
+            scoped += int(original != before)
         if level >= 3 and path.name.startswith("RunSummary-"):
             before = original
             original = original.replace("children:`Deck`}),R&&", "children:`卡组`}),R&&")
