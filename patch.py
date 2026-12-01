@@ -264,6 +264,12 @@ def apply(level):
         # These display labels also occur in comparisons and identifiers elsewhere, so translate only
         # their known presentation sites rather than adding globally unsafe dictionary entries.
         scoped = 0
+        if level >= 3 and path.name.startswith("GainReveal-"):
+            # These are fragments of the map-clear healing note, not standalone UI strings.
+            original, count = re.subn(r'(\.share===\.5\?)`half`', r'\1`一半`', original)
+            scoped += count
+            original, count = re.subn(r'(\.hard\?`Hard`:)`this run`', r'\1`本次冒险`', original)
+            scoped += count
         if level >= 3 and path.name.startswith("LobbyScreen-"):
             before = original
             original = original.replace("title:d?`You`:`Party`,className:`lobby__party`",
