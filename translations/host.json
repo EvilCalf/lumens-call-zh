@@ -2443,7 +2443,7 @@
  "{count}+ LIGHT": "{count}只以上光属性",
  "{count}+ DARK": "{count}只以上暗属性",
  "{count}+ DIVINE": "{count}只以上神属性",
- "Litterbot: remove a card you were left holding": "垃圾机器人：移除1张决斗结束时留在手卡中的卡",
+ "Litterbot: remove a card you were left holding": "清卡机器人：移除1张决斗结束时留在手卡中的卡",
  "Grave of Exile": "放逐之墓",
  "Iron Engine Possession": "钢铁引擎附身",
  "Rogue of Plunder": "掠夺之影",
