@@ -274,6 +274,9 @@ def apply(level):
             scoped += int(original != before)
         if level >= 3 and path.name.startswith("BoardCard-"):
             before = original
+            original = original.replace("u=a.target_uid===null?`directly`:", "u=a.target_uid===null?`对手`:")
+            scoped += int(original != before)
+            before = original
             original = original.replace("e.location===`extra`?`Extra Deck`:e.location}`;case`reveal`",
                                         "e.location===`extra`?`额外卡组`:e.location===`hand`?`手卡`:e.location===`deck`?`卡组`:e.location}`;case`reveal`")
             scoped += int(original != before)
