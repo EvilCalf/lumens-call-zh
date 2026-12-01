@@ -2431,6 +2431,8 @@
  "The selection must add up to exactly {p0}.": "所选合计必须正好为 {p0}。",
  "Lumen's Call protocol": "Lumen's Call 协议",
  "view is already filtered for {p0}": "视图已经针对 {p0} 过滤过了",
+ "Tide Shackles": "潮汐枷锁",
+ "My {actor} drags the pull of {tool} down into the depths, turning it into shackles: your {target} is bound and can't attack until the end of your next turn!": "我的{actor}将{tool}的牵引之力拖入海底，化作束缚的枷锁：你的{target}被锁住，直到你的下个回合结束都不能攻击！",
  "Seal": "封印",
  "Abyssal": "深渊",
  "Toon: can attack directly unless the opponent controls a Toon monster; then it must attack a Toon.": "卡通：对手场上没有卡通怪兽时可以直接攻击；有的话必须攻击卡通怪兽。",

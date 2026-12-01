@@ -12,6 +12,18 @@ from lumens_zh.zh_hook import Translator
 
 
 class SystemStringsTest(unittest.TestCase):
+    def test_tide_shackles_boss_line_translates_card_names(self):
+        exact, templates = dicts.split_templates(dicts.load_translations('host'))
+        names = {'Ocean Dragon Lord - Kairyu-Shin': '海龙神-利维坦',
+                 'Compulsory Evacuation Device': '强制脱出装置', 'Ryzeal Duo Drive': '雷火沸动油电双动机'}
+        tr = Translator({'exact': exact, 'templates': templates, 'names': names})
+        line = ("My Ocean Dragon Lord - Kairyu-Shin drags the pull of Compulsory Evacuation Device down into "
+                "the depths, turning it into shackles: your Ryzeal Duo Drive is bound and can't attack "
+                "until the end of your next turn!")
+        self.assertEqual(tr.text('Tide Shackles'), '潮汐枷锁')
+        self.assertEqual(tr.text(line), '我的海龙神-利维坦将强制脱出装置的牵引之力拖入海底，化作束缚的枷锁：'
+                         '你的雷火沸动油电双动机被锁住，直到你的下个回合结束都不能攻击！')
+
     def test_zeus_effect_span_maps_to_correct_chinese_paragraph(self):
         original = 'Summon. (Quick Effect): You can detach 2 materials; send all other cards to the GY. Other effect.'
         translated = '召唤说明。\n①：取除素材，送去墓地。\n②：补充素材。'
