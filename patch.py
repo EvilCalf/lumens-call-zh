@@ -272,6 +272,15 @@ def apply(level):
             before = original
             original = original.replace('`${e} ${e===1?`heart`:`hearts`}`', '`${e}颗心`')
             scoped += int(original != before)
+        if level >= 3 and path.name.startswith("BoardCard-"):
+            before = original
+            original = original.replace("e.location===`extra`?`Extra Deck`:e.location}`;case`reveal`",
+                                        "e.location===`extra`?`额外卡组`:e.location===`hand`?`手卡`:e.location===`deck`?`卡组`:e.location}`;case`reveal`")
+            scoped += int(original != before)
+            before = original
+            original = original.replace("e.cards.map(e=>B(e,`a card`)).join(`, `)",
+                                        "e.cards.map(e=>B(e,`一张卡`)).join(`、`)")
+            scoped += int(original != before)
         if level >= 3 and path.name.startswith("Closeups-"):
             before = original
             original = original.replace("field_spell:`Field`,graveyard:`GY`,banished:`Banish`",
