@@ -287,7 +287,34 @@ class Translator:
         return best[3] if best is not None else None
 
     # ------------------------------------------------------------------ JSON
-    def walk(self, node: Any, key: str | None = None, *, effect_option: bool = False) -> Any:
+    def _effect_span(self, span: Any, card: Any) -> dict[str, int] | None:
+        """Map a known English effect span to its Chinese numbered paragraph; fail closed otherwise."""
+        if not isinstance(span, dict) or not isinstance(card, dict):
+            return None
+        if card.get("name") != "Divine Arsenal AA-ZEUS - Sky Thunder":
+            return None
+        original = card.get("text")
+        start, end = span.get("start"), span.get("end")
+        if not isinstance(original, str) or type(start) is not int or type(end) is not int or start < 0 or end <= start:
+            return None
+        # The host's offsets are UTF-16 code units, like JavaScript string offsets.
+        encoded = original.encode("utf-16-le")
+        if end * 2 > len(encoded):
+            return None
+        try:
+            selected = encoded[start * 2:end * 2].decode("utf-16-le")
+        except UnicodeDecodeError:
+            return None
+        if not ("detach 2 materials" in selected and "all other cards" in selected):
+            return None
+        translated = self.text(original)
+        match = re.search(r"①[：:].*?(?=\n\s*②[：:]|\Z)", translated, re.S)
+        if not match:
+            return None
+        return {"start": len(translated[:match.start()].encode("utf-16-le")) // 2,
+                "end": len(translated[:match.end()].encode("utf-16-le")) // 2}
+
+    def walk(self, node: Any, key: str | None = None, *, effect_option: bool = False, card: Any = None) -> Any:
         if isinstance(node, str):
             if key == "archetypes":
                 return self.archetypes.get(node, node)
@@ -297,6 +324,8 @@ class Translator:
                 return self.exact.get(node, node) if key in _SHOWN_SKIPPED and node[:1].isupper() else node
             return self.text(node)
         if isinstance(node, dict):
+            if isinstance(node.get("card"), dict):
+                card = node["card"]
             # upgrade objects (BonfireUpgrade, UpgradeOption, UpgradeChoice, RewardOption with kind=="upgrade"):
             # their display name/label is an upgrade word ("Spellproof", "Decoy"), which may be skipped from
             # exact (unsafe in JS) or collide with a card name ("Decoy" -> 德科平). Look it up in ``words`` first.
@@ -308,20 +337,20 @@ class Translator:
             for k, v in node.items():
                 system_prompt = (effect_option and k == "label") or (prompt_kind is not None and k == "title")
                 if k in _DROP:
-                    out[k] = None
+                    out[k] = self._effect_span(v, card)
                 elif k == up_key and isinstance(v, str) and v in self.words:
                     out[k] = self.words[v]
                 elif system_prompt and isinstance(v, str) and v in self.system:
                     out[k] = self.system[v]
                 else:
-                    out[k] = self.walk(v, k, effect_option=k == "options" and prompt_kind == "option")
+                    out[k] = self.walk(v, k, effect_option=k == "options" and prompt_kind == "option", card=card)
                     effect_text = (effect_option and k == "label") or (
                         prompt_kind == "effect_yes_no" and k in ("title", "text"))
                     if effect_text and isinstance(v, str) and _ENGLISH_WORD.search(out[k]):
                         _note_miss(v)
             return out
         if isinstance(node, list):
-            return [self.walk(v, key, effect_option=effect_option) for v in node]
+            return [self.walk(v, key, effect_option=effect_option, card=card) for v in node]
         return node
 
     def _skipped(self, key: str) -> bool:

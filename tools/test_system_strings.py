@@ -12,6 +12,21 @@ from lumens_zh.zh_hook import Translator
 
 
 class SystemStringsTest(unittest.TestCase):
+    def test_zeus_effect_span_maps_to_correct_chinese_paragraph(self):
+        original = 'Summon. (Quick Effect): You can detach 2 materials; send all other cards to the GY. Other effect.'
+        translated = '召唤说明。\n①：取除素材，送去墓地。\n②：补充素材。'
+        start = original.index('(Quick Effect)')
+        end = original.index(' Other effect.')
+        tr = Translator({'exact': {original: translated}, 'skip_keys': ['kind']})
+        prompt = {'prompt_id': 'x', 'kind': 'option',
+                  'card': {'name': 'Divine Arsenal AA-ZEUS - Sky Thunder', 'text': original},
+                  'options': [{'label': 'send', 'effect_span': {'start': start, 'end': end}}]}
+        result = tr.walk(prompt)
+        span = result['options'][0]['effect_span']
+        self.assertEqual(translated[span['start']:span['end']], '①：取除素材，送去墓地。')
+        prompt['options'][0]['effect_span'] = {'start': 0, 'end': 7}
+        self.assertIsNone(tr.walk(prompt)['options'][0]['effect_span'])
+
     def test_prompt_translation_uses_text_and_keeps_option_order(self):
         labels = ["Add the card(s) to your hand", "Send the card(s) to the GY", "A new option"]
         with tempfile.TemporaryDirectory() as tmp:
