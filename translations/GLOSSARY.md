@@ -52,7 +52,7 @@
 - Inevitable → 必然；Alchemic → 炼金；Speed Spell - → 速度魔法-；Rank-Up → 升阶；Plus One → 加一；Trimmed → 裁切；Recycled → 回收；Mending → 愈合；Binding → 束缚
 - Signal → 信号；Scrap-Iron → 废铁；Hair-Trigger → 一触即发；Counter → 反击；Hand → 手卡；Trackside → 赛道旁；Detonating → 引爆；Decoy → 诱饵；Concealed → 隐匿
 - 系列名：Cyber → 电子；Dark World → 暗黑界；Junk → 废品；Gagaga → 我我我；Toon → 卡通；Number {n} → No.{n}；Timelord → 时械神；Earthbound → 地缚；LV → LV；Crystal → 宝玉；/Assault Mode → /爆裂体；ZW → ZW；Synchron（后缀）→ 同调士；Majestic → 救世
-- Clear → 透明；Duel Dragon → 决斗龙；Pre-Errata → 勘误前；Topdecked → 顶抽；Dub-Edited → 配音版；Ghost Rare → 幽灵稀有；1st Edition → 初版；Side-Decked → 副卡组
+- Clear → 透明；Duel Dragon → 决斗龙；Pre-Errata → 勘误前版；Topdecked → 顶抽；Dub-Edited → 配音版；Ghost Rare → 幽灵稀有；1st Edition → 初版；Side-Decked → 副卡组
 - Evil → 邪恶；Illegal Print → 非法印刷；Tuner → 调整；Bootleg → 盗版；Contact → 接触；Mythyrian → 神话；Shining → 闪耀；Prize Card → 奖品卡；Slabbed → 封砖（说状态时可写"已封砖"）
 - Constructed → 拼装；Misprint → 错印；Sealed in Stone → 封石；Tiny → 迷你；Signed → 签名；Not for Use in a Duel → 非决斗用；Deck Leader → 卡组领袖
 - 凭依使结缘：Dharc's / Lyna's / Aussa's / Hiita's / Eria's / Wynn's → 达克的 / 莱娜的 / 奥丝的 / 希塔的 / 艾莉娅的 / 薇茵的
