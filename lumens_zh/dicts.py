@@ -41,7 +41,7 @@ def _same_effect(en, zh):
     return bool(hits) and all(z.search(zh) for z in hits)
 
 
-def card_dicts(card_db_dir):
+def card_dicts(card_db_dir, official_names=None):
     """(names, texts): English card name -> Chinese, English card text (and effect string) -> Chinese."""
     zh = sqlite3.connect(f"{ZH_CDB.resolve().as_uri()}?mode=ro", uri=True)
     cols = ["name", "desc", *_EFFECT_COLUMNS]
@@ -58,8 +58,18 @@ def card_dicts(card_db_dir):
             if en_name and zh_name and en_name != zh_name:
                 names[en_name][zh_name] += 1
             if en_desc and zh_desc:
-                for variant in {en_desc, _UNOFFICIAL.sub("", en_desc), en_desc.replace("\r\n", "\n"),
-                                _UNOFFICIAL.sub("", en_desc).replace("\r\n", "\n")}:
+                variants = {en_desc, _UNOFFICIAL.sub("", en_desc), en_desc.replace("\r\n", "\n"),
+                            _UNOFFICIAL.sub("", en_desc).replace("\r\n", "\n")}
+                # The game can replace an old card name with its printed name before sending the card text
+                # to the page (e.g. "Red Dragon Archfiend's Chain" -> "... Chains"). Keep both source
+                # spellings so the exact card-description translation still matches after that rewrite.
+                for variant in tuple(variants):
+                    official = variant
+                    for old, new in (official_names or {}).items():
+                        if isinstance(new, str):
+                            official = official.replace(f'"{old}"', f'"{new}"')
+                    variants.add(official)
+                for variant in variants:
                     texts[variant][zh_desc.replace("\r\n", "\n")] += 1
             # the two databases do not always number a card's effect strings alike (EDOPro adds its own
             # "Activate 1 of these effects" in front): only cards with as many strings on both sides, and

@@ -7,6 +7,7 @@
     patch.py fetch-images  download all card art variants (cropped / small / full)
     patch.py status        what the patch sees
 """
+import ast
 import json
 import re
 import subprocess
@@ -113,9 +114,31 @@ def _unsafe(game, backups):
     return jspatch.unsafe_values(src for _, src in _all_bundles(game, backups))
 
 
+def _official_card_names(game):
+    """Read the active update's old-to-printed card-name map without importing the game package."""
+    if game.update is None:
+        return {}
+    path = game.update / "py" / "ygo_game" / "card_names.py"
+    try:
+        tree = ast.parse(_read(path))
+    except (OSError, SyntaxError):
+        return {}
+    for node in tree.body:
+        target = node.target if isinstance(node, ast.AnnAssign) else (
+            node.targets[0] if isinstance(node, ast.Assign) and node.targets else None
+        )
+        if isinstance(target, ast.Name) and target.id == "OFFICIAL_NAMES":
+            try:
+                value = ast.literal_eval(node.value)
+            except (ValueError, TypeError):
+                return {}
+            return value if isinstance(value, dict) else {}
+    return {}
+
+
 def build_tables(game, level, unsafe, *, skip_effects=False):
     """What each side gets: the hook's data and the bundles' lookup + templates."""
-    names, card_texts = dicts.card_dicts(game.card_db_dir)
+    names, card_texts = dicts.card_dicts(game.card_db_dir, _official_card_names(game))
     sys_exact, sys_tpl = dicts.system_strings()
     exact = {**card_texts, **sys_exact}
     templates = dict(sys_tpl)
@@ -407,7 +430,7 @@ def extract():
     """Collect the game's current texts into the tables: new texts are added untranslated, finished
     translations are kept (also those of texts the game dropped: content/_unused.json)."""
     game, backups = Game(), Backups()
-    names, _ = dicts.card_dicts(game.card_db_dir)
+    names, _ = dicts.card_dicts(game.card_db_dir, _official_card_names(game))
     unsafe = _unsafe(game, backups)
     by_cat = {}
     content = set()
