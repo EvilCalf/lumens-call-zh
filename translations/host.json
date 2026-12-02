@@ -2508,5 +2508,15 @@
  "This is {p0}, my home ground. Here my {p1} is twice the monster it is anywhere else: {p2}!": "这里是{p0}，我的主场。在这里，我的{p1}比在其他地方强大一倍：{p2}！",
  "your {s} can't attack until the end of your next turn": "直到你的下个回合结束，你的{s}不能攻击",
  "your {s} is chained down, with no attacks until your next turn is over": "你的{s}被锁链缚住，直到你的下个回合结束都不能攻击",
- "your {s} is bound and can't attack until the end of your next turn": "你的{s}被束缚，直到你的下个回合结束不能攻击"
+ "your {s} is bound and can't attack until the end of your next turn": "你的{s}被束缚，直到你的下个回合结束不能攻击",
+ "Shadow Engine Execution": "暗影引擎处刑",
+ "your {s} is destroyed": "你的{s}被破坏",
+ "your {s} goes straight to the Graveyard": "你的{s}直接被送去墓地",
+ "your {s} breaks apart": "你的{s}四分五裂",
+ "your {s} shatters before you can use it": "你的{s}还没来得及使用就碎了",
+ "your {s} is blown off the field": "你的{s}被炸离场上",
+ "{p0}'s engine and {p1}'s engine meet in the middle and become something new: {p2}!": "{p0}的引擎与{p1}的引擎交汇，化为全新的东西：{p2}！",
+ "{p0}'s engine and {p1}'s rot meet in the middle and become something new: {p2}!": "{p0}的引擎与{p1}的腐朽之力交汇，化为全新的东西：{p2}！",
+ "{p0}'s rot and {p1}'s engine meet in the middle and become something new: {p2}!": "{p0}的腐朽之力与{p1}的引擎交汇，化为全新的东西：{p2}！",
+ "{p0}'s rot and {p1}'s rot meet in the middle and become something new: {p2}!": "{p0}的腐朽之力与{p1}的腐朽之力交汇，化为全新的东西：{p2}！"
 }
