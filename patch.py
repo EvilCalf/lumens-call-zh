@@ -268,6 +268,9 @@ def apply(level):
             scoped += count
             original, count = re.subn(r'(\.hard\?`Hard`:)`this run`', r'\1`本次冒险`', original)
             scoped += count
+            before = original
+            original = original.replace("i(`${G(r.delta)} gold`,", "i(`${G(r.delta)}金币`,")
+            scoped += int(original != before)
         if level >= 3 and path.name.startswith("LobbyScreen-"):
             before = original
             original = original.replace("title:d?`You`:`Party`,className:`lobby__party`",
