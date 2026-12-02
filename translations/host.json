@@ -2501,5 +2501,12 @@
  "2 found": "找出2张",
  "You gain": "你获得",
  "The team gains": "队伍获得",
- " each": "（每人）"
+ " each": "（每人）",
+ "Shadow of Chains": "锁链之影",
+ "This is {p0}, my home ground. Here my {p1} knows every inch of this ground: {p2}!": "这里是{p0}，我的主场。在这里，我的{p1}对这片土地了如指掌：{p2}！",
+ "This is {p0}, my home ground. Here my {p1} draws power from the land itself: {p2}!": "这里是{p0}，我的主场。在这里，我的{p1}从大地汲取力量：{p2}！",
+ "This is {p0}, my home ground. Here my {p1} is twice the monster it is anywhere else: {p2}!": "这里是{p0}，我的主场。在这里，我的{p1}比在其他地方强大一倍：{p2}！",
+ "your {s} can't attack until the end of your next turn": "直到你的下个回合结束，你的{s}不能攻击",
+ "your {s} is chained down, with no attacks until your next turn is over": "你的{s}被锁链缚住，直到你的下个回合结束都不能攻击",
+ "your {s} is bound and can't attack until the end of your next turn": "你的{s}被束缚，直到你的下个回合结束不能攻击"
 }
