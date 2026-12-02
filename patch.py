@@ -297,6 +297,13 @@ def apply(level):
             original = original.replace("name:r===`deck`?`Deck`:`Extra`,count:i,className:`duel-stack__label`",
                                         "name:r===`deck`?`卡组`:`额外`,count:i,className:`duel-stack__label`")
             scoped += int(original != before)
+        if level >= 3 and path.name.startswith("DuelScreen-"):
+            before = original
+            original = original.replace(
+                "`${n}${n===`You`?`attack`:`attacks`}：${r}直接攻击。`",
+                "`${n===`You`?`你`:`${n}攻击`}：${r}直接攻击。`",
+            )
+            scoped += int(original != before)
         if level >= 3 and path.name.startswith("RunSummary-"):
             before = original
             original = original.replace("children:`Deck`}),R&&", "children:`卡组`}),R&&")
