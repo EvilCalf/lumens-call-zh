@@ -285,6 +285,30 @@ def apply(level):
         # These display labels also occur in comparisons and identifiers elsewhere, so translate only
         # their known presentation sites rather than adding globally unsafe dictionary entries.
         scoped = 0
+        if level >= 3 and path.name.startswith("BinderBook-"):
+            # The saved-card label formats the upgrade id locally, after host translation.
+            # Translate only the display label; the id and card logic stay untouched.
+            original, count = re.subn(
+                r'(\w+)=>(\w+)\.upgrade\?`\$\{\2\.name\} \(\$\{(\w+)\(\2\.upgrade\)\}\)`:\2\.name',
+                lambda m: (f'{m.group(1)}=>{m.group(2)}.upgrade?`${{{m.group(2)}.name}} '
+                           f'(${{globalThis.__zhcap?globalThis.__zhcap({m.group(3)}({m.group(2)}.upgrade)):'
+                           f'{m.group(3)}({m.group(2)}.upgrade)}})`:{m.group(2)}.name'), original)
+            scoped += count
+            original, count = re.subn(
+                r'(title:`Kept upgrade: \$\{)(\w+)\((\w+)\.upgrade\)(\}`)',
+                lambda m: (f'{m.group(1)}globalThis.__zhcap?globalThis.__zhcap({m.group(2)}({m.group(3)}.upgrade)):'
+                           f'{m.group(2)}({m.group(3)}.upgrade){m.group(4)}'), original)
+            scoped += count
+        if level >= 3 and path.name.startswith("BinderSave-"):
+            original, count = re.subn(
+                r'(O\.upgrades\.map\((\w+)=>\(0,\w+\.jsx\)\(\w+,\{[^{}]*children:)(\2\.name)(\},\2\.upgrade_id\)\))',
+                lambda m: (f'{m.group(1)}globalThis.__zhcap?globalThis.__zhcap({m.group(3)}):'
+                           f'{m.group(3)}{m.group(4)}'), original)
+            scoped += count
+        if level >= 3 and path.name.startswith("profileModel-"):
+            before = original
+            original = original.replace('e.length===2?`and`:`to`', 'e.length===2?`和`:`至`')
+            scoped += int(original != before)
         if level >= 3 and path.name.startswith("GainReveal-"):
             # These are fragments of the map-clear healing note, not standalone UI strings.
             original, count = re.subn(r'(\.share===\.5\?)`half`', r'\1`一半`', original)
@@ -375,6 +399,18 @@ def apply(level):
             sites += k
     # globalThis.__zhcap for those places, loaded by index.html ahead of the game's scripts
     caps = {**hook_data["words"], **dicts.load_translations("enums")}
+    # The binder derives its label from the upgrade id, which can differ from its prefix
+    # (first_edition -> First Edition, bond_dharc -> Bond Dharc).
+    try:
+        upgrades = json.loads(_read(game.tree / "content" / "game" / "upgrades.json"))
+        for upgrade in upgrades:
+            label = upgrade.get("prefix") or upgrade.get("title")
+            upgrade_id = upgrade.get("id")
+            if upgrade_id and (label in caps or label == "ZW"):
+                display_id = re.sub(r"\b\w", lambda m: m.group().upper(), upgrade_id.replace("_", " "), flags=re.ASCII)
+                caps[display_id] = caps.get(label, label)
+    except (OSError, ValueError):
+        pass
     for root in game.roots:
         dist = root / "client" / "dist"
         index = dist / "index.html"
