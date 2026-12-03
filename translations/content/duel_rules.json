@@ -3,7 +3,7 @@
  "Overflow": "抽卡充盈",
  "Each player draws 1 extra card in their Draw Phase.": "每位玩家在自己的抽卡阶段额外抽1张卡。",
  "Toll Road": "收费公路",
- "In each of your Standby Phases, pay 500 LP or you cannot Special Summon this turn.": "你的每个准备阶段，需支付500基本分，否则这个回合不能特殊召唤。",
+ "At the start of each of your Draw Phases, pay 500 LP or you cannot Special Summon this turn.": "你的每个抽卡阶段开始时，支付500基本分，否则这个回合不能特殊召唤。",
  "Berserk": "狂暴",
  "Every monster that can attack must attack, targeting the opponent's highest-ATK monster; attacking monsters gain 200 ATK.": "能攻击的怪兽都必须攻击，并以对手攻击力最高的怪兽为攻击对象；进行攻击的怪兽攻击力上升200。",
  "Slow Play": "拖延打法",

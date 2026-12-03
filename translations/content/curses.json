@@ -16,7 +16,7 @@
  "Curse of the Brick": "砖块诅咒",
  "Your starting hand is always made of a single random card type: 5 Monsters, 5 Spells or 5 Traps": "你的起手总是由随机一种卡片类型组成：5张怪兽、5张魔法或5张陷阱",
  "Brooklyn Bad Luck": "布鲁克林的霉运",
- "Your coin tosses always land on Tails, and your dice always roll a 1.": "你掷硬币总是反面，掷骰子总是1点。",
+ "Your coin tosses and dice rolls for card effects always land on Tails or roll a 1 (not the toss for who goes first).": "卡片效果的掷硬币结果总是反面，掷骰子结果总是1点（决定先后的掷硬币除外）。",
  "Confiscated Card": "被没收的卡",
  "At the start of each duel, 1 random card in your Deck (not from your starting core) is secretly marked for confiscation. When you draw it, it is banished face-down and you do not draw a replacement.": "每场决斗开始时，你卡组中随机1张卡（不含初始核心）会被秘密标记为没收。你抽到它时，它会以里侧表示除外，并且你不会补抽。",
  "Crash Card": "崩溃卡",
