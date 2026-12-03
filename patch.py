@@ -302,6 +302,12 @@ def apply(level):
             # The field-spell zone label differs from "Field" meaning the whole playing field.
             original, count = re.subn(r'(monster:``,spell_trap:``,field_spell:)`Field`', r'\1`场地`', original)
             scoped += count
+            original, count = re.subn(r'(graveyard:`Graveyard`,banished:)`banished cards`', r'\1`除外卡`', original)
+            scoped += count
+        if level >= 3 and path.name.startswith("DuelScreen-"):
+            # The pile title chooses its displayed name separately from its source identifier.
+            original, count = re.subn(r'(===`graveyard`\?`Graveyard`:)`banished cards`', r'\1`除外卡`', original)
+            scoped += count
         if level >= 3 and path.name.startswith("Legendary-"):
             # The heading inserts an English pronoun depending on the number of bosses.
             original, count = re.subn(r'(legendary-plate__title[^\n]*?children:\[`Beat `,)(\w+)\?`them`:`it`',
