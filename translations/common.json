@@ -1,4 +1,6 @@
 {
+ "Grave of Life": "生命之墓",
+ "My {p0} sets the seal of {p1} in stone, turning it into life: {p2} LP flow back into me!": "我的「{p0}」将「{p1}」的封印刻入石中，化为生命之力：{p2}基本分回到我身上！",
  "{p0} cannot attack": "{p0}不能攻击",
  "{p0} cannot declare an attack": "{p0}不能宣言攻击",
  "{p0} cannot attack directly": "{p0}不能直接攻击",
