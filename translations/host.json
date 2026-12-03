@@ -692,7 +692,7 @@
  "{p0}: already a Toon monster": "{p0}：已经是卡通怪兽",
  "{p0}: already a Tuner": "{p0}：已经是调整",
  "{p0}: not on the Holy allow-list (no cost, or Holy changes the effect)": "{p0}：不在神圣白名单上（没有代价，或神圣会改变其效果）",
- "Holy: its effects' costs are not paid.": "神圣：其效果的代价不用支付。",
+ "Holy: its effects' costs are not paid.": "神圣：效果发动的代价不用支付。",
  "Chieftain: cannot be destroyed by battle.": "酋长：不会被战斗破坏。",
  "Professor: cannot be destroyed by card effects.": "教授：不会被卡的效果破坏。",
  "Archmage: unaffected by other cards' effects.": "大法师：不受其他卡的效果影响。",
