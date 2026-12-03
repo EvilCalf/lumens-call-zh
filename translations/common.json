@@ -1,4 +1,9 @@
 {
+ "cranks out a Lv{p0} capsule: {p1} gold.": "摇出了一个 Lv{p0} 扭蛋：{p1}金币。",
+ "cranks out a Lv{p0} capsule: a common card.": "摇出了一个 Lv{p0} 扭蛋：一张普通卡。",
+ "cranks out a Lv{p0} capsule: a rare card.": "摇出了一个 Lv{p0} 扭蛋：一张稀有卡。",
+ "cranks out a Lv{p0} capsule: a generic card upgrade.": "摇出了一个 Lv{p0} 扭蛋：一次卡牌通用强化。",
+ "cranks out a Lv{p0} capsule: a relic.": "摇出了一个 Lv{p0} 扭蛋：一个遗物。",
  "When you make your 5th Special Summon in a turn, your teammate draws 1 card and gains 500 LP. At the 10th, they draw 1 more.": "一回合内进行第5次特殊召唤时，队友抽1张卡并回复500基本分。第10次时，队友再抽1张。",
  "You attack": "你方攻击",
  "You attack:": "你方攻击：",
