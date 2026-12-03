@@ -54,6 +54,9 @@ SKIP_KEYS = sorted({
 # for English) and shrink the text block padding/gap so tall cut-ins don't clip at the bottom.
 ZH_CSS = """/* zh-patch: the page's small labels, for Chinese */
 .duel-card__badge { white-space: nowrap; word-break: keep-all; }
+/* Spell and Trap cards have no stats row; keep their text below the card image. */
+.duel-inspect .duel-inspect__card .card__details > .card__tags { grid-row: 4; }
+.duel-inspect .duel-inspect__card .card__details > .card__text { grid-row: 5; }
 .corruption__mod { grid-template-columns: max-content max-content minmax(0, 1fr); column-gap: var(--sp-1); }
 .corruption__mod-detail { min-width: 0; overflow-wrap: anywhere; }
 .md-band__text .ui-badge { text-shadow: none; }
