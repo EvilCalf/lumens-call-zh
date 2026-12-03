@@ -290,6 +290,10 @@ def apply(level):
         # These display labels also occur in comparisons and identifiers elsewhere, so translate only
         # their known presentation sites rather than adding globally unsafe dictionary entries.
         scoped = 0
+        if level >= 3 and path.name.startswith("MapScreen-"):
+            # The elite-gauntlet description inserts this mode-dependent phrase into translated sentences.
+            original, count = re.subn(r'(\w+\?)`you pick`:`each of you picks`', r'\1`你可以选择`:`你们各自选择`', original)
+            scoped += count
         if level >= 3 and path.name.startswith("PileViewer-"):
             # Translate the location filter's label, keeping its deck identifier and filter values intact.
             original, count = re.subn(r'(\{id:`deck`,label:)`Deck`(,at:\[`deck`\])', r'\1`卡组`\2', original)
