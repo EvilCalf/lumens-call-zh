@@ -1,4 +1,12 @@
 {
+ "{p0} cannot attack": "{p0}不能攻击",
+ "{p0} cannot declare an attack": "{p0}不能宣言攻击",
+ "{p0} cannot attack directly": "{p0}不能直接攻击",
+ "{p0} cannot change its battle position": "{p0}不能变更表示形式",
+ "{p0} cannot be destroyed by battle": "{p0}不会被战斗破坏",
+ "{p0} cannot be destroyed by card effects": "{p0}不会被卡的效果破坏",
+ "{p0} cannot be destroyed": "{p0}不会被破坏",
+ "Cannot Special Summon from the Extra Deck, except Rank 4 Xyz Monsters": "除阶级4的超量怪兽外，不能从额外卡组特殊召唤",
  "Call the judge: catches a secret cheat (no cut-in) made since the end of your {0}last turn and before your call. A cheat with a cut-in is out in the open and can’t be called.": "叫裁判：可抓到从你方上个回合结束到叫裁判前发生的秘密作弊（没有登场演出）。有登场演出的作弊是公开的，无法举报。",
  "? of {0} cheats left: {1} can be used in secret": "剩余 ?/{0} 次作弊：可暗中使用",
  "The field is Clear World for this duel (it cannot be removed). Each side, the opponent's too, suffers the penalty of every Attribute among its face-up monsters; in co-op both players share one side and both suffer. LIGHT: your hand is revealed. DARK: with 2 or more monsters you cannot attack. EARTH: End Phase, destroy 1 face-up Defense Position monster you control. WATER: End Phase, discard 1 card. FIRE: End Phase, take {p0} damage. WIND: pay {p1} LP to activate a Spell. Winning grants +{p2}% gold.": "本场决斗的场地为「清透世界」（无法移除）。双方（包括对手）都会受到自己场上表侧表示怪兽所含每种属性的惩罚；合作模式中两名玩家共用一方，都会受到惩罚。光：你的手卡公开。暗：自己场上有2只以上怪兽时不能攻击。地：结束阶段，破坏自己场上1只表侧守备表示怪兽。水：结束阶段，丢弃1张卡。炎：结束阶段，受到{p0}伤害。风：发动魔法卡需支付{p1}基本分。获胜时金币+{p2}%。",
