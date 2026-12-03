@@ -169,6 +169,11 @@ def build_tables(game, level, unsafe, *, skip_effects=False):
         exact.update(h_exact)
         templates.update(h_tpl)
         ui = {en: zh_text(zh) for en, zh in dicts.load_translations("ui").items()}
+        # This game-specific card is outside the MyCard database; its UI translation must also
+        # participate in matching names with upgrade prefixes.
+        for en in ("Number 39: Utopia, Emissary of Light",):
+            if en in ui:
+                names.setdefault(en, ui[en])
         ui.update(common)  # hand fixes win over the batch translations
         for en, zh in ui.items():
             digits = jspatch._DIGIT_PH.findall(en)
