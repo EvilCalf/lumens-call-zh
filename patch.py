@@ -294,6 +294,11 @@ def apply(level):
             # The field-spell zone label differs from "Field" meaning the whole playing field.
             original, count = re.subn(r'(monster:``,spell_trap:``,field_spell:)`Field`', r'\1`场地`', original)
             scoped += count
+        if level >= 3 and path.name.startswith("Legendary-"):
+            # The heading inserts an English pronoun depending on the number of bosses.
+            original, count = re.subn(r'(legendary-plate__title[^\n]*?children:\[`Beat `,)(\w+)\?`them`:`it`',
+                                      r'\1\2?`他们`:`它`', original)
+            scoped += count
         if level >= 3 and path.name.startswith("BinderBook-"):
             # The saved-card label formats the upgrade id locally, after host translation.
             # Translate only the display label; the id and card logic stay untouched.
