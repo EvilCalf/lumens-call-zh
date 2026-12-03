@@ -125,7 +125,8 @@ class Translator:
         else:
             # the way that leaves the least English: a template can match a text of several parts and
             # leave most of it as it was ("{p0} {p1}"), where taking the parts apart translates them all
-            found = [c for c in ((len(s) <= TEMPLATE_MAX and self._template(s)), self._compound(s),
+            found = [c for c in (((len(s) <= TEMPLATE_MAX or s.startswith("The field is Clear World for this duel (it cannot be removed)."))
+                                  and self._template(s)), self._compound(s),
                                  self._segments(s)) if c]
             out = min(found, key=lambda c: len(_LETTERS.findall(c))) if found else s
         if out is s and self.depth == 1 and len(s) >= 40 and " " in s:
