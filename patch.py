@@ -290,6 +290,10 @@ def apply(level):
         # These display labels also occur in comparisons and identifiers elsewhere, so translate only
         # their known presentation sites rather than adding globally unsafe dictionary entries.
         scoped = 0
+        if level >= 3 and path.name.startswith("Closeups-"):
+            # The field-spell zone label differs from "Field" meaning the whole playing field.
+            original, count = re.subn(r'(monster:``,spell_trap:``,field_spell:)`Field`', r'\1`场地`', original)
+            scoped += count
         if level >= 3 and path.name.startswith("BinderBook-"):
             # The saved-card label formats the upgrade id locally, after host translation.
             # Translate only the display label; the id and card logic stay untouched.
