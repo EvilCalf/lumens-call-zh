@@ -290,6 +290,13 @@ def apply(level):
         # These display labels also occur in comparisons and identifiers elsewhere, so translate only
         # their known presentation sites rather than adding globally unsafe dictionary entries.
         scoped = 0
+        if level >= 3 and path.name.startswith("Victory-"):
+            # Singular award fragments are selected separately from the translated plural forms.
+            for en, zh in (("a new level", "1个新关卡"),
+                           ("something new for your basket", "购物篮里多了1样新东西"),
+                           ("a new deck core", "1个新卡组核心")):
+                original, count = re.subn(r'(?<=\?)`' + re.escape(en) + r'`(?=:)', lambda m: f'`{zh}`', original)
+                scoped += count
         if level >= 3 and path.name.startswith("MapScreen-"):
             # The elite-gauntlet description inserts this mode-dependent phrase into translated sentences.
             original, count = re.subn(r'(\w+\?)`you pick`:`each of you picks`', r'\1`你可以选择`:`你们各自选择`', original)
