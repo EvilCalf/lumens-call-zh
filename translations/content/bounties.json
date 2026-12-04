@@ -33,5 +33,9 @@
  "Overkill": "过量伤害",
  "Finish your opponent with at least {n} damage more than its last LP.": "最后一击造成的伤害比对手剩余基本分至少多{n}。",
  "Exactly Zero": "恰好归零",
- "Finish your opponent with damage that is exactly its last LP.": "以恰好等于对手剩余基本分的伤害击败对手。"
+ "Finish your opponent with damage that is exactly its last LP.": "以恰好等于对手剩余基本分的伤害击败对手。",
+ "Set the Scales": "平衡天秤",
+ "Win a duel in which you Special Summon a monster from your hand while a Level 1-3 monster is in your leftmost Monster Zone and a Level 6-8 monster in your rightmost.": "在一场决斗中，当你的最左侧怪兽区有等级1至3的怪兽、最右侧怪兽区有等级6至8的怪兽时，从手卡特殊召唤怪兽并赢得决斗。",
+ "Monster Chain": "怪兽连锁",
+ "Win a duel in which you add Chain Link {n} or higher to a chain made only of monster effects.": "在一场决斗中，将连锁块 {n} 或更高的连锁块加入仅由怪兽效果组成的连锁，并赢得决斗。"
 }

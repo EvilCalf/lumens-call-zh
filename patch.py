@@ -16,7 +16,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from lumens_zh import dicts, jspatch, pyextract, tables, zhdb  # noqa: E402
+from lumens_zh import dicts, frozen_host, jspatch, pyextract, tables, zhdb  # noqa: E402
 from lumens_zh.jslex import Tpl  # noqa: E402
 from lumens_zh.paths import GAME, ROOT, Backups, Game  # noqa: E402
 
@@ -257,7 +257,11 @@ def apply(level):
         return
     game, backups = Game(), Backups()
     _say(f"游戏版本 {game.version}；文件位置：{', '.join(str(r) for r in game.roots)}")
-    restore(quiet=True)
+    if not game.roots:
+        _say("找不到游戏资源目录。请先启动并关闭游戏，或检查游戏数据目录。")
+        return
+    if restore(quiet=True) is False:
+        return
     zhdb.refresh(_say)
     _say("分析界面脚本…")
     unsafe = _unsafe(game, backups)
@@ -278,7 +282,12 @@ def apply(level):
             backups.added(path)
         _say(f"主机翻译：卡名 {len(names)}，文本 {len(exact)}，模板 {len(hook_data['templates'])}")
     else:
-        _say("没有找到游戏的在线更新目录：卡片和剧情文本无法翻译（只翻译界面脚本里的文字）。")
+        try:
+            frozen_host.install(HOOK_SRC, hook_data)
+        except (OSError, ValueError, KeyError, subprocess.CalledProcessError) as exc:
+            _say(f"安装版主机汉化失败：{exc}")
+            return
+        _say(f"安装版主机翻译：卡名 {len(names)}，文本 {len(exact)}，模板 {len(hook_data['templates'])}")
 
     def lookup(s):
         return names.get(s) or exact.get(s)
@@ -473,7 +482,13 @@ def restore(quiet=False):
     if not quiet and _game_running():
         _say("游戏正在运行：请先关闭游戏再还原。")
         return
+    try:
+        restored_host = frozen_host.restore()
+    except PermissionError:
+        _say("安装版主机文件无法替换。请完全退出游戏后再试。")
+        return False
     restored, removed = Backups().restore()
+    restored += int(restored_host)
     if not quiet:
         _say(f"已还原 {restored} 个文件，删除 {removed} 个补丁文件。重新启动游戏后生效。")
 
@@ -624,8 +639,9 @@ def status():
     _say("游戏版本:", game.version)
     _say("在线更新目录:", game.update or "无")
     _say("解包目录:", game.runtime if game.runtime.is_dir() else "无")
-    applied = game.host_pkg is not None and (game.host_pkg / "zh_hook.py").is_file()
-    _say("补丁状态:", "已安装" if applied else "未安装")
+    applied = ((game.host_pkg / "zh_hook.py").is_file() if game.host_pkg is not None else frozen_host.installed())
+    ui_applied = any((root / "client" / "dist" / "zh-caps.js").is_file() for root in game.roots)
+    _say("补丁状态:", "已安装" if applied else "仅界面" if ui_applied else "未安装")
     for name in ("content", "ui", "host", "effects", "system"):
         data = tables.load(name)
         if data:

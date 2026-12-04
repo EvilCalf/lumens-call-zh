@@ -367,12 +367,21 @@ class Translator:
 _translator: Translator | None = None
 
 
-def install(server_module: Any) -> None:
+def install(server_module: Any, *, printed_aliases: bool = False) -> None:
     global _translator
     if _translator is not None:
         return
     try:
         data = json.loads(DATA.read_text(encoding="utf-8"))
+        if printed_aliases:
+            # The installed host has no card_names.py for patch.py to read at build time.
+            # Use the running game's rewrite, keeping any explicit translation for the new spelling.
+            from ygo_game.card_names import official_text
+
+            exact = data["exact"]
+            for source, translation in tuple(exact.items()):
+                if '"' in source:
+                    exact.setdefault(official_text(source), translation)
         _translator = Translator(data)
     except (OSError, ValueError) as e:
         logger.warning("zh-patch: no dictionary (%s)", e)
