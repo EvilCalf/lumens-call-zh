@@ -317,6 +317,9 @@ class Translator:
 
     def walk(self, node: Any, key: str | None = None, *, effect_option: bool = False, card: Any = None) -> Any:
         if isinstance(node, str):
+            # The chain desk uses this group label as an identifier to find its interactive links.
+            if key == "group" and node == "The chain":
+                return node
             if key == "archetypes":
                 return self.archetypes.get(node, node)
             if key is not None and self._skipped(key):
@@ -345,6 +348,9 @@ class Translator:
                     out[k] = self.system[v]
                 else:
                     out[k] = self.walk(v, k, effect_option=k == "options" and prompt_kind == "option", card=card)
+                    if k == "detail" and node.get("group") == "The chain" and isinstance(out[k], str):
+                        if out[k].startswith("You:"):
+                            out[k] = "你：" + out[k][4:].lstrip()
                     effect_text = (effect_option and k == "label") or (
                         prompt_kind == "effect_yes_no" and k in ("title", "text"))
                     if effect_text and isinstance(v, str) and _ENGLISH_WORD.search(out[k]):

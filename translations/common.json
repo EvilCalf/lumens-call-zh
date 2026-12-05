@@ -1,4 +1,11 @@
 {
+ "Opponent's hand": "对手的手卡",
+ "No verdicts were handed in.": "没有提交任何判定。",
+ "Every verdict is right.": "所有判定都正确。",
+ "The answer is right": "答案正确",
+ "The answer is wrong": "答案错误",
+ "Verdicts {p0} of {p1} right, answer right.": "判定对了{p0}/{p1}，答案正确。",
+ "Verdicts {p0} of {p1} right, answer wrong.": "判定对了{p0}/{p1}，答案错误。",
  "Tempest of Plunder": "掠夺风暴",
  "My {p0} carries the ground of {p1} on its wings, digging through your Graveyard with it: I rob your Graveyard of {p2}!": "我的「{p0}」用双翼托起「{p1}」的大地，翻遍你的墓地：我从你的墓地夺走{p2}！",
  "Grave of Life": "生命之墓",

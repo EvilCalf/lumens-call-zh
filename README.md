@@ -100,7 +100,7 @@ zh-patch/
 
 ### 补充运行中发现的漏译
 
-进游戏抽查 `translations/_misses.jsonl`。对照记录补译：效果选项写入 `effects.json`，强化描述写入 `content/upgrades.json`，其他文本按所属表写入。确认条目都已处理后，删除 `_misses.jsonl`，再选 `3` 重新应用补丁。应用补丁也会清理旧记录；游戏重启后，新漏译会重新写入该文件。
+每次自动应用补丁前，先检查 `translations/_misses.jsonl`，将其中需要翻译的漏译一并处理；不要让应用补丁时的自动清理丢失尚未处理的记录。效果选项写入 `effects.json`，强化描述写入 `content/upgrades.json`，其他文本按所属表写入。确认条目都已处理后，删除 `_misses.jsonl`，再选 `3` 重新应用补丁。游戏重启后，新漏译会重新写入该文件。
 
 ### 批量翻译
 

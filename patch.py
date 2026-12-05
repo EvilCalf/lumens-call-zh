@@ -303,6 +303,11 @@ def apply(level):
         # These display labels also occur in comparisons and identifiers elsewhere, so translate only
         # their known presentation sites rather than adding globally unsafe dictionary entries.
         scoped = 0
+        if level >= 3 and path.name.startswith("TableGame-"):
+            # The group value is a logic identifier; translate only the visible chain heading.
+            original, count = re.subn(r'(className:u&&!f\?`visually-hidden`:`chain__heading`,children:)`The chain`',
+                                      r'\1`连锁`', original)
+            scoped += count
         if level >= 3 and path.name.startswith("DuelScreen-"):
             # Preserve data-whose for filters and colors, translating only the visible label.
             original, count = re.subn(r'("data-whose":(\w+),children:)\2',
