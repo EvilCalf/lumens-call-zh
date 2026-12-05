@@ -97,6 +97,11 @@ class Translator:
         hit = self.exact.get(s)
         if hit is not None:
             return hit
+        # Mission requirements insert this count into a larger translated sentence.
+        run_count = re.fullmatch(r"(a|\d+)( Hard)? runs?", s)
+        if run_count:
+            count, hard = run_count.groups()
+            return ("1" if count == "a" else count) + "次" + ("困难" if hard else "") + "冒险"
         if len(s) < 3 or not _LETTER.search(s):
             return s
         # the host glues texts together ("{name} {description}"): the spaces around it are kept, the words
@@ -342,6 +347,8 @@ class Translator:
                 system_prompt = (effect_option and k == "label") or (prompt_kind is not None and k == "title")
                 if k in _DROP:
                     out[k] = self._effect_span(v, card)
+                elif k == "status" and isinstance(v, str) and {"treasure_id", "treasure_kind", "slots", "actions"} <= node.keys():
+                    out[k] = self.text(v)
                 elif k == up_key and isinstance(v, str) and v in self.words:
                     out[k] = self.words[v]
                 elif system_prompt and isinstance(v, str) and v in self.system:
