@@ -105,5 +105,6 @@
  "Does this card make anyone discard?": "这张卡会让人丢弃手卡吗？",
  "Your first Fusion Summoned monster each duel gains its original ATK until the End Phase, then you take its original ATK as damage (your teammate may take it instead).": "每场决斗你第一只融合召唤的怪兽，攻击力上升其原本攻击力的数值，直到结束阶段，之后你受到等同其原本攻击力的伤害（可改由队友承受）。",
  "You can Synchro Summon with 2 Tuners (both Levels count); that monster gains 500 ATK per Tuner in your Graveyard and cannot be destroyed by the opponent's Spell/Trap effects.": "可以用2只调整进行同调召唤（两者等级都计算）；那只怪兽的攻击力上升你墓地中调整数量×500，且不会被对手的魔法/陷阱效果破坏。",
- "+5 minimum deck size for one stage": "一个阶段内卡组最低张数+5"
+ "+5 minimum deck size for one stage": "一个阶段内卡组最低张数+5",
+ "An unlocked expansion or core arrives with the next update.": "解锁的扩展包或核心将在下次更新中推出。"
 }

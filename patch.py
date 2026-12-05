@@ -54,6 +54,7 @@ SKIP_KEYS = sorted({
 # for English) and shrink the text block padding/gap so tall cut-ins don't clip at the bottom.
 ZH_CSS = """/* zh-patch: the page's small labels, for Chinese */
 .duel-card__badge { white-space: nowrap; word-break: keep-all; }
+.duel-card[data-face-down]:before { content: "盖放"; }
 /* Spell and Trap cards have no stats row; keep their text below the card image. */
 .duel-inspect .duel-inspect__card .card__details > .card__tags { grid-row: 4; }
 .duel-inspect .duel-inspect__card .card__details > .card__text { grid-row: 5; }
@@ -302,6 +303,38 @@ def apply(level):
         # These display labels also occur in comparisons and identifiers elsewhere, so translate only
         # their known presentation sites rather than adding globally unsafe dictionary entries.
         scoped = 0
+        if level >= 3 and path.name.startswith("DuelScreen-"):
+            # Preserve data-whose for filters and colors, translating only the visible label.
+            original, count = re.subn(r'("data-whose":(\w+),children:)\2',
+                                      r'\1\2===`Enemy`?`对手`:\2===`Partner`?`队友`:\2', original)
+            scoped += count
+        if level >= 3 and path.name.startswith("BoardCard-"):
+            original, count = re.subn(r'(\.face_down\?)`a face-down card`(:)`a card`',
+                                      r'\1`1张里侧卡`\2`1张卡`', original)
+            scoped += count
+        if level >= 3 and path.name.startswith("ShopScreen-"):
+            original, count = re.subn(r'(children:)`and any upgrades on them are lost`',
+                                      r'\1`卡上的强化也会消失`', original)
+            scoped += count
+            original, count = re.subn(r'(\.length===1\?)`an upgraded card`', r'\1`1张已强化的卡`', original)
+            scoped += count
+            # The English article is a computed expression, not a card count.
+            original, count = re.subn(r'`No path has \$\{/\^\[AEIOU\]/\.test\((\w+)\)\?`an`:`a`\} \$\{\1\} card for you`',
+                                      r'`没有构筑路线能为你提供1张${\1}卡`', original)
+            scoped += count
+            original, count = re.subn(r'(className:`trade-in__choice-meta`,children:\w+\?\?)`\$\{(\w+\.cards\.length)\} owned`',
+                                      r'\1`已拥有${\2}张`', original)
+            scoped += count
+        if level >= 3 and path.name.startswith("BasketHost-"):
+            # Basket core names arrive from the host, independently of the local core catalog.
+            original, count = re.subn(r'(id:(\w+)\.core_id,name:)\2\.name(,level:\2\.level)',
+                                      r'\1\2.core_id===`dark_world`?`暗黑界`:\2.name\3', original)
+            scoped += count
+        if level >= 3 and path.name.startswith("CoreDetails-"):
+            # Attribute tags can come from both translated data and the short enum labels.
+            original, count = re.subn(r'(children:)(\w+)\.join\(`, `\)(\}\)\]\}\)\]\}\),\w+\.unlocked)',
+                                      r'\1\2.map(x=>({暗:`暗属性`,光:`光属性`,地:`地属性`,水:`水属性`,炎:`炎属性`,风:`风属性`,神:`神属性`}[x]??x)).join(`, `)\3', original)
+            scoped += count
         if level >= 3 and path.name.startswith("Victory-"):
             # Singular award fragments are selected separately from the translated plural forms.
             for en, zh in (("a new level", "1个新关卡"),
@@ -319,7 +352,8 @@ def apply(level):
             scoped += count
         if level >= 3 and path.name.startswith("Closeups-"):
             # The field-spell zone label differs from "Field" meaning the whole playing field.
-            original, count = re.subn(r'(monster:``,spell_trap:``,field_spell:)`Field`', r'\1`场地`', original)
+            original, count = re.subn(r'(monster:``,spell_trap:``,field_spell:)`Field`(,graveyard:)`GY`',
+                                      r'\1`场地`\2`墓地`', original)
             scoped += count
             original, count = re.subn(r'(graveyard:`Graveyard`,banished:)`banished cards`', r'\1`除外卡`', original)
             scoped += count
@@ -386,10 +420,6 @@ def apply(level):
                                         "e.cards.map(e=>B(e,`一张卡`)).join(`、`)")
             scoped += int(original != before)
         if level >= 3 and path.name.startswith("Closeups-"):
-            before = original
-            original = original.replace("field_spell:`Field`,graveyard:`GY`,banished:`Banish`",
-                                        "field_spell:`Field`,graveyard:`墓地`,banished:`Banish`")
-            scoped += int(original != before)
             before = original
             original = original.replace("name:r===`deck`?`Deck`:`Extra`,count:i,className:`duel-stack__label`",
                                         "name:r===`deck`?`卡组`:`额外`,count:i,className:`duel-stack__label`")
