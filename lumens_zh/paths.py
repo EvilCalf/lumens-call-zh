@@ -6,6 +6,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent          # zh-patch/
 GAME = ROOT.parent                                     # the game's install folder
+if (GAME / "app" / "resources" / "build-info.json").is_file():
+    GAME = GAME / "app"
 DATA_DIR = Path(os.environ.get("LOCALAPPDATA", Path.home() / "AppData" / "Local")) / "ygo-tt-rogue"
 BACKUP = ROOT / "backup"
 BACKUP_INDEX = BACKUP / "index.json"

@@ -303,6 +303,12 @@ def apply(level):
         # These display labels also occur in comparisons and identifiers elsewhere, so translate only
         # their known presentation sites rather than adding globally unsafe dictionary entries.
         scoped = 0
+        if level >= 3 and path.name.startswith("shell-"):
+            # Keep the client protocol version embedded in this build of the game.
+            original, count = re.subn(
+                r'(?P<prefix>detail:)`Host version \$\{(?P<host>\w+\.protocol_version)\} · your version (?P<version>\d+)`',
+                r'\g<prefix>`房主版本 ${\g<host>} · 你的版本 \g<version>`', original)
+            scoped += count
         if level >= 3 and path.name.startswith("productInfo-"):
             # A card count is assembled from the English singular/plural suffix.
             original, count = re.subn(r'(\b\w+=(\w+)=>)`\$\{\2\} cop\$\{\2===1\?`y`:`ies`\}`',
@@ -427,6 +433,11 @@ def apply(level):
             original = original.replace('`${e} ${e===1?`heart`:`hearts`}`', '`${e}颗心`')
             scoped += int(original != before)
         if level >= 3 and path.name.startswith("BoardCard-"):
+            # Counter names already include the counter type in the system dictionary.
+            original, count = re.subn(
+                r'`\$\{(\w+)\.count\} \$\{\1\.name\} counter\$\{\1\.count===1\?``:`s`\}`',
+                r'`${\1.count}个${\1.name}`', original)
+            scoped += count
             before = original
             original = original.replace("u=a.target_uid===null?`directly`:", "u=a.target_uid===null?`对手`:")
             scoped += int(original != before)

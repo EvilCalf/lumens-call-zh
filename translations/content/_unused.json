@@ -106,5 +106,9 @@
  "Your first Fusion Summoned monster each duel gains its original ATK until the End Phase, then you take its original ATK as damage (your teammate may take it instead).": "每场决斗你第一只融合召唤的怪兽，攻击力上升其原本攻击力的数值，直到结束阶段，之后你受到等同其原本攻击力的伤害（可改由队友承受）。",
  "You can Synchro Summon with 2 Tuners (both Levels count); that monster gains 500 ATK per Tuner in your Graveyard and cannot be destroyed by the opponent's Spell/Trap effects.": "可以用2只调整进行同调召唤（两者等级都计算）；那只怪兽的攻击力上升你墓地中调整数量×500，且不会被对手的魔法/陷阱效果破坏。",
  "+5 minimum deck size for one stage": "一个阶段内卡组最低张数+5",
- "An unlocked expansion or core arrives with the next update.": "解锁的扩展包或核心将在下次更新中推出。"
+ "An unlocked expansion or core arrives with the next update.": "解锁的扩展包或核心将在下次更新中推出。",
+ "Shops charge you 25% more and offer you 1 fewer item. Promotion exam: if you win 3 duels in a row in which your LP never dropped below half of your starting LP, remove this curse.": "商店对你加价25%，并且少提供1件商品。晋升考试：如果你连续赢得3场决斗，且每场决斗中你的基本分都从未低于初始基本分的一半，则移除此诅咒。",
+ "After you win a Mini-Boss or Boss duel, add 1 of 3 random monsters from the enemy's Extra Deck to yours, besides the usual reward. No Extra Deck: gain 40 gold.": "赢下小首领或首领决斗后，除常规奖励外，从敌人额外卡组的3只随机怪兽中选1只加入你的额外卡组。敌人没有额外卡组时：获得40金币。",
+ "{owner}-{partner} Friendship": "{owner}与{partner}的友情",
+ "At the start of your first turn, before you draw, hide 1 Spell from your Deck. 50% chance you are busted and lose it this Duel; otherwise, add it to your hand in your Main Phase.": "你第一个回合开始时、抽卡前，从卡组藏起1张魔法卡。有50%几率被抓包，本场决斗失去该卡；否则在你的主要阶段将其加入手卡。"
 }

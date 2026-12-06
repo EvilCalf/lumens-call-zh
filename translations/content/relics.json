@@ -22,7 +22,7 @@
  "Duel Orb": "决斗宝珠",
  "Once per world, replay a Minion or Mini-Boss duel you cleared in this world: same opponent, deck and upgrades, normal rewards again. Your LP are not restored. Choose the duel on the map, in the Duel Orb box.": "每个世界1次，重打一场你在本世界已通关的杂兵或小首领决斗：对手、卡组和强化都相同，可再次获得正常奖励。你的基本分不会恢复。在地图上的“决斗宝珠”框中选择决斗。",
  "Emperor's Key": "皇帝之钥",
- "After you win a Mini-Boss or Boss duel, add 1 of 3 random monsters from the enemy's Extra Deck to yours, besides the usual reward. No Extra Deck: gain 40 gold.": "赢下小首领或首领决斗后，除常规奖励外，从敌人额外卡组的3只随机怪兽中选1只加入你的额外卡组。敌人没有额外卡组时：获得40金币。",
+ "After you win a Mini-Boss or Boss duel, add 1 of 3 random monsters from the enemy's Extra Deck to yours (a plain copy, without the enemy's upgrades), besides the usual reward. No Extra Deck: gain 40 gold.": "赢得小首领或首领决斗后，除通常奖励外，从对手额外卡组随机选出的3只怪兽中选择1只，加入你的额外卡组（获得普通复制，不含对手的强化）。对手没有额外卡组时，获得40金币。",
  "Endless Roach": "无尽蟑螂",
  "If the opponent makes more than 5 Special Summons in one turn, the Endless Roach effect becomes active afterwards (draw a card per Special Summon). In co-op, only on your own turns and on the opponent's turns right after them. If it empties your Deck, you don't lose at once: you play one last turn first.": "如果对手在一个回合中特殊召唤超过5次，「无尽蟑螂」的效果会在之后生效（每次特殊召唤抽1张卡）。合作模式中，仅在自己的回合以及紧接在自己回合之后的对手回合生效。如果因此导致卡组抽空，你不会立刻落败，而是先进行最后一个回合。",
  "Forbidden Ankh": "禁忌安卡",
@@ -31,7 +31,6 @@
  "The opponent cannot take control of monsters you control. Once per run, the first curse you would receive is negated.": "对手不能夺取你控制的怪兽的控制权。每次冒险中，你将获得的第一个诅咒会被无效。",
  "Friendship Pact": "友情契约",
  "Once per duel for your team, in your Main Phase: offer your teammate a hand card. If they accept, they give you 1 of theirs (their choice); if not, offer again. Hidden from the opponent.": "每场决斗全队1次，在你的主要阶段：向队友提供1张手卡。对方接受的话，就给你1张自己的手卡（由对方选择）；不接受可以再次提供。对手看不到。",
- "{owner}-{partner} Friendship": "{owner}与{partner}的友情",
  "Fuzzball Guardian": "绒球守护者",
  "Once per Duel, when you or your teammate would take 3000 or more battle damage from one attack, either of you may make it 0. Saved only your teammate: you draw 1 card.": "每场决斗1次，你或队友要因1次攻击受到3000以上战斗伤害时，你们任意一人可让该伤害变为0。若只救了队友：你抽1张卡。",
  "Golden Eggwich": "黄金蛋三明治",
@@ -131,5 +130,5 @@
  "Wipeout Virus (Prize Card)": "抹杀病毒（奖品卡）",
  "Once per duel: Tribute a DARK monster with 1000 or less ATK to destroy every 1500+ ATK monster the opponent controls, holds, or draws in their next 3 draws. Or sell it at a Shop for 300 gold.": "每场决斗1次：解放1只攻击力1000以下的暗属性怪兽，破坏对手场上、手卡以及接下来3次抽到的所有攻击力1500以上的怪兽。也可以在商店以300金币卖掉。",
  "Wristband Stash": "护腕暗藏",
- "At the start of your first turn, before you draw, hide 1 Spell from your Deck. 50% chance you are busted and lose it this Duel; otherwise, add it to your hand in your Main Phase.": "你第一个回合开始时、抽卡前，从卡组藏起1张魔法卡。有50%几率被抓包，本场决斗失去该卡；否则在你的主要阶段将其加入手卡。"
+ "At the start of your first turn, before you draw, hide 1 Spell from your Deck. 50% chance you are busted: it is out for this Duel. Otherwise it comes to your hand at the start of your Main Phase.": "在你的第一个回合开始时、抽卡前，从卡组藏起1张魔法卡。有50%的概率被发现：那张卡在本场决斗中无法使用。否则，在你的主要阶段开始时将其加入手卡。"
 }

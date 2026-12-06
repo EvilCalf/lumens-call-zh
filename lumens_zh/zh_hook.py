@@ -97,6 +97,24 @@ class Translator:
         hit = self.exact.get(s)
         if hit is not None:
             return hit
+        # Statue riddle feedback is assembled from several independently translated parts.
+        reveal = re.fullmatch(
+            r"The (left|right) statue told the truth \(you were (right|wrong)\)\. "
+            r"The play: (.+) \((right|wrong)\)\. (.+)", s, re.S)
+        if reveal:
+            side, guess, play, result, explanation = reveal.groups()
+            return (f"{'左' if side == 'left' else '右'}边的雕像说了真话"
+                    f"（你{'答对' if guess == 'right' else '答错'}了）。打法："
+                    f"{self.text(play).rstrip('。.!')}（{'正确' if result == 'right' else '错误'}）。"
+                    f"{self.text(explanation)}")
+        # Cheat-story clauses attach an English possessive to a card name.
+        # Only translate it when the remainder is a known card name.
+        possessive = re.fullmatch(r"(my|My|your|Your) (.+)", s)
+        if possessive:
+            owner, name = possessive.groups()
+            translated_name = self.names.get(name)
+            if translated_name is not None:
+                return ("我的" if owner.lower() == "my" else "你的") + translated_name
         # Mission requirements insert this count into a larger translated sentence.
         run_count = re.fullmatch(r"(a|\d+)( Hard)? runs?", s)
         if run_count:
@@ -325,6 +343,10 @@ class Translator:
             # The chain desk uses this group label as an identifier to find its interactive links.
             if key == "group" and node == "The chain":
                 return node
+            # The judge's memory quiz sends these visible instructions in a normally internal role field.
+            if key == "role" and node in {"Answer from memory.", "Handed in.",
+                                         "Each of you answers alone.", "Handed in. Your partner is thinking."}:
+                return self.exact.get(node, node)
             if key == "archetypes":
                 return self.archetypes.get(node, node)
             if key is not None and self._skipped(key):
