@@ -1,4 +1,10 @@
 {
+ "Engine Ascension": "引擎升腾",
+ "engine": "引擎",
+ "Iron Stream of Return": "钢铁回流",
+ "My {p0} buries {p1}'s destruction under the field and lets it erupt, turning it into a hook: {p2} comes back from my Graveyard to my hand!": "我的{p0}把{p1}的破坏之力埋入场下，再让它喷发，化为钩索：{p2}从我的墓地回到手卡！",
+ "Take 5 curses in total (they count when a run ends)": "累计承受5个诅咒（冒险结束时计入）",
+ "Take 10 curses in total (they count when a run ends)": "累计承受10个诅咒（冒险结束时计入）",
  "Iron Steel Undertow": "钢铁暗流",
  "Opponent's hand": "对手的手卡",
  "No verdicts were handed in.": "没有提交任何判定。",
@@ -228,5 +234,6 @@
  "{p0} chose: {p1}.": "{p0}选择了：{p1}。",
  "Cannot Special Summon, except monsters that cannot be Normal Summoned/Set": "只能特殊召唤不能通常召唤或盖放的怪兽",
  "Other monsters you control cannot attack.": "自己场上的其他怪兽不能攻击。",
- "Cannot Special Summon from the Extra Deck, except \"HERO\" monsters": "只能从额外卡组特殊召唤「英雄」怪兽"
+ "Cannot Special Summon from the Extra Deck, except \"HERO\" monsters": "只能从额外卡组特殊召唤「英雄」怪兽",
+ "Cannot activate non-FIRE monster effects": "不能发动炎属性以外的怪兽效果"
 }

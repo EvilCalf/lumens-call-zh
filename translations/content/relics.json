@@ -61,7 +61,7 @@
  "My Uncle Works There": "我叔叔在那上班",
  "Each new world, a leak reveals the Boss deck's archetype and ace, and what is behind 2 random map nodes. 20% chance the leak is all made up.": "每进入新世界，会有爆料透露首领卡组的系列和王牌，以及地图上2个随机节点的内容。20%几率爆料全是瞎编的。",
  "No Pathetic Cards": "卡无废牌",
- "At the start of each Duel, 1 random card in your Deck gains 1 random generic upgrade of its card type for that Duel only, never one that changes its Level.": "每场决斗开始时，你卡组中随机1张卡获得1个随机通用强化（限其卡种），仅在该场决斗中有效，且不会是改变等级的强化。",
+ "At the start of each Duel, 1 random card in your Deck gains 1 random generic upgrade of its card type for that Duel only, never one that changes its Level and never Speed Spell.": "每场决斗开始时，你卡组中的1张随机卡会随机获得1个适用于其卡片类型的通用强化，仅在该场决斗中有效；不会获得改变等级的强化或速度魔法强化。",
  "Old Momentum Core": "旧式动力核心",
  "Once per Run, in your Main Phase of a non-Boss duel: your team wins at once. Both players lose 2000 max LP for good, and their LP become 2000 (or stay lower).": "每次冒险1次，在非首领决斗中你的主要阶段：你的队伍立即获胜。双方玩家永久失去2000基本分上限，基本分变为2000（若本来更低则不变）。",
  "Each time you Xyz Summon, you can attach the top card of your Deck to that monster as an additional Xyz Material.": "每次超量召唤时，你可以将卡组最上方的卡作为额外的超量素材叠放在那只怪兽下方。",

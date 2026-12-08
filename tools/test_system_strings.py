@@ -12,6 +12,32 @@ from lumens_zh.zh_hook import Translator
 
 
 class SystemStringsTest(unittest.TestCase):
+    def test_cheat_engine_line_translates_inserted_motif(self):
+        entries = dicts.load_translations('host')
+        entries.update(dicts.load_translations('common'))
+        exact, templates = dicts.split_templates(entries)
+        names = {'Geargiano Mk-II': '齿轮齿轮人 Mk-2',
+                 'Karakuri Watchdog mdl 313 "Saizan"': '机巧守卫 三一三',
+                 'Gem-Knight Pearl': '宝石骑士·珍珠'}
+        tr = Translator({'exact': exact, 'templates': templates, 'names': names})
+        line = ('Geargiano Mk-II and Karakuri Watchdog mdl 313 "Saizan" strike as one, '
+                'twice the engine in a single blow: Gem-Knight Pearl gains 600 ATK until the End Phase!')
+        result = tr.text(line)
+        self.assertIn('双倍的引擎', result)
+        self.assertNotIn('engine', result)
+        self.assertEqual(tr.text('Engine Ascension'), '引擎升腾')
+
+    def test_cheat_return_line_translates_each_card_name(self):
+        common = dicts.load_translations('common')
+        exact, templates = dicts.split_templates(common)
+        names = {'Gem-Knight Pearl': '宝石骑士·珍珠', 'Mirror Force': '神圣防护罩-反射镜力-',
+                 'Call of the Haunted': '活死人的呼声'}
+        tr = Translator({'exact': exact, 'templates': templates, 'names': names})
+        line = ("My Gem-Knight Pearl buries Mirror Force's destruction under the field and lets it erupt, "
+                "turning it into a hook: Call of the Haunted comes back from my Graveyard to my hand!")
+        self.assertEqual(tr.text(line), '我的宝石骑士·珍珠把神圣防护罩-反射镜力-的破坏之力埋入场下，'
+                         '再让它喷发，化为钩索：活死人的呼声从我的墓地回到手卡！')
+
     def test_tide_shackles_boss_line_translates_card_names(self):
         exact, templates = dicts.split_templates(dicts.load_translations('host'))
         names = {'Ocean Dragon Lord - Kairyu-Shin': '海龙神-利维坦',

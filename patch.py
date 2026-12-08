@@ -303,6 +303,14 @@ def apply(level):
         # These display labels also occur in comparisons and identifiers elsewhere, so translate only
         # their known presentation sites rather than adding globally unsafe dictionary entries.
         scoped = 0
+        if level >= 3 and path.name.startswith(("UpgradeChoice-", "BonfireScreen-")):
+            # Card names and the connecting text are separate UI nodes.
+            original, count = re.subn(r'(\.card\.name,)` becomes `(,\(0,\w+\.jsx\)\(`strong`)',
+                                      r'\1`变为`\2', original)
+            scoped += count
+            if path.name.startswith("BonfireScreen-"):
+                original, count = re.subn(r'(`strong`,\{children:\w+\?\.result\.name\}\),)`, a `', r'\1`，是1只`', original)
+                scoped += count
         if level >= 3 and path.name.startswith("shell-"):
             # Keep the client protocol version embedded in this build of the game.
             original, count = re.subn(
